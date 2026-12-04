@@ -1,0 +1,14 @@
+[package]
+name = "octetry-testkit"
+description = "Packet builders, fixtures and invariants shared by octetry tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+octetry-core.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "octetry-protocols"
+description = "Protocol dissectors for the octetry packet analyzer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+bench = false
+
+[dependencies]
+octetry-core.workspace = true
+
+[dev-dependencies]
+octetry-testkit.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

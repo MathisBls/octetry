@@ -1,4 +1,4 @@
-//! Dissectors for Ethernet and IPv4.
+//! Dissectors for Ethernet, IPv4 and TCP.
 //!
 //! Each module holds the static field descriptions and the dissector of one
 //! protocol. Specifications and limitations are listed in `docs/protocols/`.
@@ -7,6 +7,7 @@
 mod checksum;
 pub mod ethernet;
 pub mod ipv4;
+pub mod tcp;
 
 use octetry_core::{DissectorRegistry, RegistryBuilder, RegistryError, Route};
 
@@ -14,7 +15,8 @@ use octetry_core::{DissectorRegistry, RegistryBuilder, RegistryError, Route};
 pub fn register_all(builder: &mut RegistryBuilder) -> Result<(), RegistryError> {
     builder
         .register(&ethernet::Ethernet, &[Route::LinkType(1)])?
-        .register(&ipv4::Ipv4, &[Route::EtherType(0x0800)])?;
+        .register(&ipv4::Ipv4, &[Route::EtherType(0x0800)])?
+        .register(&tcp::Tcp, &[Route::IpProtocol(6)])?;
     Ok(())
 }
 

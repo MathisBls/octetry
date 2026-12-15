@@ -1,0 +1,28 @@
+[package]
+name = "octetry-cli"
+description = "Command line interface of the octetry packet analyzer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "octetry"
+path = "src/main.rs"
+bench = false
+
+[dependencies]
+anstream.workspace = true
+anstyle.workspace = true
+clap.workspace = true
+octetry-capfile.workspace = true
+octetry-core.workspace = true
+octetry-protocols.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+octetry-testkit.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

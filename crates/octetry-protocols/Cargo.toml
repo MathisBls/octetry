@@ -14,7 +14,12 @@ octetry-core.workspace = true
 
 [dev-dependencies]
 octetry-testkit.workspace = true
+criterion.workspace = true
 proptest.workspace = true
+
+[[bench]]
+name = "dissect"
+harness = false
 
 [lints]
 workspace = true

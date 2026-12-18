@@ -21,8 +21,13 @@ octetry-protocols.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+criterion.workspace = true
 octetry-testkit.workspace = true
 serde_json.workspace = true
+
+[[bench]]
+name = "pipeline"
+harness = false
 
 [lints]
 workspace = true

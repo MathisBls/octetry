@@ -15,7 +15,12 @@ thiserror.workspace = true
 
 [dev-dependencies]
 octetry-testkit.workspace = true
+criterion.workspace = true
 proptest.workspace = true
+
+[[bench]]
+name = "read"
+harness = false
 
 [lints]
 workspace = true

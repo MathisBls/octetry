@@ -1,0 +1,53 @@
+[package]
+name = "octetry-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+octetry-capfile = { path = "../crates/octetry-capfile" }
+octetry-core = { path = "../crates/octetry-core" }
+octetry-protocols = { path = "../crates/octetry-protocols" }
+octetry-testkit = { path = "../crates/octetry-testkit" }
+
+[[bin]]
+name = "fuzz_pcap"
+path = "fuzz_targets/fuzz_pcap.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ethernet"
+path = "fuzz_targets/fuzz_ethernet.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ipv4"
+path = "fuzz_targets/fuzz_ipv4.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_tcp"
+path = "fuzz_targets/fuzz_tcp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_udp"
+path = "fuzz_targets/fuzz_udp.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,37 @@
+name: Version bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      level:
+        description: Part of the version to increase
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - run: rustup toolchain install stable --profile minimal
+      - name: Open a pull request to dev
+        env:
+          LEVEL: ${{ inputs.level }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 scripts/bump_version.py "$LEVEL")
+          branch="release/v$version"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "chore: release v$version"
+          git push origin "$branch"
+          gh pr create --base dev --head "$branch" --title "chore: release v$version" \
+            --body "Version bump. Close and reopen this pull request to start CI."

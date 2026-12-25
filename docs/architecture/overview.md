@@ -2,15 +2,43 @@
 
 ## Crates
 
-```text
-octetry-cli ──→ octetry-protocols ──→ octetry-core
-     └────────→ octetry-capfile ────→ octetry-core
-octetry-testkit ─────────────────────→ octetry-core    (tests only)
+```mermaid
+flowchart TD
+    app["Desktop application"] --> analysis
+    app --> filter
+    app --> explain
+    app --> capture
+    cli["octetry-cli"] --> analysis
+    cli --> filter
+    cli --> explain
+    cli --> capture
+    analysis["octetry-analysis: ties the parts together"] --> protocols
+    analysis --> reassembly
+    analysis --> capfile
+    protocols["octetry-protocols: dissectors"] --> core
+    reassembly["octetry-reassembly: conversations and streams"] --> core
+    filter["octetry-filter: display filters"] --> core
+    capfile["octetry-capfile: pcap and pcapng"] --> core
+    explain["octetry-explain: plain-language texts"] --> core
+    capture["octetry-capture: live capture"]
+    core["octetry-core: engine and contracts"]
 ```
 
-`octetry-core` has no dependency. A crate is created when it has content: `filter`, `reassembly`,
-`session` and `capture` will come with their milestones. `session` will hold the index, flow state
-and filter results shared by the command line and the desktop application.
+`octetry-core` has no dependency. `octetry-testkit` builds packets for the tests. Only
+`octetry-capture` contains `unsafe` code.
+
+## Desktop application
+
+`apps/desktop` ([ADR 0009](../adr/0009-desktop-application.md)):
+
+| Folder | Holds |
+|---|---|
+| `src/backend` | Calls to Rust, their types, and a fake version for work in a browser |
+| `src/state` | What is open, selected and filtered |
+| `src/features` | One folder per part of the screen |
+| `src/components`, `src/text` | Shared pieces; translations and formats |
+| `src-tauri/src/session` | One open capture: loading, index, filter, conversations, live, saving |
+| `src-tauri/src/present.rs` | From packets to what is displayed |
 
 ## From bytes to fields
 
@@ -39,6 +67,9 @@ and filter results shared by the command line and the desktop application.
 - `Input` tracks two bounds: bytes captured, and bytes announced. Reading past the first is
   `CaptureTruncated`, a note. Reading past the second is `UnexpectedEnd`, an error. In a first IP
   fragment it is `ContinuesInFragment`, a note.
+- `Input` also carries the IP addresses that transport checksums cover (`with_pseudo_header`). The IP
+  layers attach them only if the length of the datagram is reliable, and `whole_datagram` returns them
+  only if no byte is missing. Without them a checksum stays "Unverified".
 - `PacketStatus` derives from the diagnostics and from the captured length.
 
 ## Limits
@@ -50,9 +81,11 @@ size of a record. Reaching a limit is itself a diagnostic.
 
 - A new protocol does not touch the engine. A new *family* of routes adds a variant to `Route`.
 - `Next` carries one payload. A multiplexed protocol iterates within its dissector.
-- A field range refers to the captured packet. Reassembled data (milestone 6) will need fields that
-  refer to another buffer: this will change the API.
-- Compressed DNS names are not contiguous, so `Dissection` will need a text arena (milestone 3).
+- A field range refers to the captured packet. Rebuilt TCP streams are shown as data: they are not
+  dissected again.
+- Compressed DNS names are not contiguous. `add_text` copies them into the `Dissection`, within a
+  fixed budget per packet.
+- A port does not prove a protocol: a dissector may refuse a payload (`Dissector::accepts`).
 - Field names follow common display filter usage (`ip.src`) for interoperability.
 
 Decisions: [docs/adr](../adr/).

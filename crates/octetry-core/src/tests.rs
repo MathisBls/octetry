@@ -160,3 +160,28 @@ fn result_is_reusable_while_reader_buffer_is_overwritten() {
         assert_eq!(out.endpoints().ports, Some((53122, port.into())));
     }
 }
+
+#[test]
+fn a_datagram_is_whole_only_without_any_missing_byte() {
+    let addresses = PseudoHeader::V4 { src: [1; 4].into(), dst: [2; 4].into() };
+    let input = Input::new(&OK, 14);
+    assert_eq!(input.whole_datagram(), None);
+    let input = input.with_pseudo_header(Some(addresses));
+    assert_eq!(input.whole_datagram(), Some((addresses, &OK[..])));
+    assert_eq!(input.truncate(8).whole_datagram(), Some((addresses, &OK[..8])));
+    assert_eq!(input.first_fragment().whole_datagram(), None);
+    let cut = Input::new(&OK, 15).with_pseudo_header(Some(addresses));
+    assert_eq!(cut.whole_datagram(), None);
+    // The missing byte does not belong to the datagram.
+    assert!(cut.truncate(14).whole_datagram().is_some());
+}
+
+#[test]
+fn length_diagnostics_name_the_length() {
+    let text = |declared, min, max| {
+        DiagnosticKind::LengthOutOfRange { what: "total length", declared, min, max }.to_string()
+    };
+    assert_eq!(text(16, 20, 60), "total length is 16 bytes, expected at least 20");
+    assert_eq!(text(255, 20, 60), "total length is 255 bytes, only 60 available");
+    assert_eq!(text(3, 4, 4), "total length is 3 bytes, expected 4");
+}

@@ -1,14 +1,32 @@
-//! Dissectors for Ethernet, IPv4, TCP and UDP.
+//! Dissectors for the link, network and transport layers, and the application protocols above.
 //!
 //! Each module holds the static field descriptions and the dissector of one
 //! protocol. Specifications and limitations are listed in `docs/protocols/`.
 #![forbid(unsafe_code)]
 
+pub mod ah;
+pub mod arp;
 mod checksum;
+pub mod dhcp;
+pub mod dns;
 pub mod ethernet;
+pub mod http;
+pub mod icmp;
+pub mod icmpv6;
 pub mod ipv4;
+pub mod ipv6;
+pub mod ipv6_ext;
+pub mod loopback;
+mod options;
+pub mod quic;
+mod quoted;
+pub mod raw_ip;
+pub mod sll;
+mod support;
 pub mod tcp;
+pub mod tls;
 pub mod udp;
+pub mod vlan;
 
 use octetry_core::{DissectorRegistry, RegistryBuilder, RegistryError, Route};
 
@@ -16,9 +34,43 @@ use octetry_core::{DissectorRegistry, RegistryBuilder, RegistryError, Route};
 pub fn register_all(builder: &mut RegistryBuilder) -> Result<(), RegistryError> {
     builder
         .register(&ethernet::Ethernet, &[Route::LinkType(1)])?
-        .register(&ipv4::Ipv4, &[Route::EtherType(0x0800)])?
+        .register(&raw_ip::RawIp, &[Route::LinkType(101)])?
+        .register(&loopback::NULL, &[Route::LinkType(0)])?
+        .register(&loopback::LOOP, &[Route::LinkType(108)])?
+        .register(&sll::Sll, &[Route::LinkType(113)])?
+        .register(&sll::Sll2, &[Route::LinkType(276)])?
+        .register(&vlan::Vlan, &[0x8100, 0x88A8, 0x9100].map(Route::EtherType))?
+        .register(&arp::Arp, &[Route::EtherType(0x0806)])?
+        .register(
+            &ipv4::Ipv4,
+            &[Route::EtherType(0x0800), Route::LinkType(228), Route::IpProtocol(4)],
+        )?
+        .register(
+            &ipv6::Ipv6,
+            &[Route::EtherType(0x86DD), Route::LinkType(229), Route::IpProtocol(41)],
+        )?
+        .register(&ipv6_ext::HOP_BY_HOP, &[Route::IpProtocol(0)])?
+        .register(&ipv6_ext::Routing, &[Route::IpProtocol(43)])?
+        .register(&ipv6_ext::Fragment, &[Route::IpProtocol(44)])?
+        .register(&ah::Ah, &[Route::IpProtocol(51)])?
+        .register(&ipv6_ext::DESTINATION, &[Route::IpProtocol(60)])?
+        .register(&icmp::Icmp, &[Route::IpProtocol(1)])?
+        .register(&icmpv6::Icmpv6, &[Route::IpProtocol(58)])?
         .register(&tcp::Tcp, &[Route::IpProtocol(6)])?
         .register(&udp::Udp, &[Route::IpProtocol(17)])?;
+    register_applications(builder)
+}
+
+fn register_applications(builder: &mut RegistryBuilder) -> Result<(), RegistryError> {
+    use Route::{TcpPort, UdpPort};
+    builder
+        .register(&dns::Dns(dns::Transport::Udp), &[UdpPort(53)])?
+        .register(&dns::Dns(dns::Transport::Multicast), &[UdpPort(5353)])?
+        .register(&dns::Dns(dns::Transport::Tcp), &[TcpPort(53)])?
+        .register(&dhcp::Dhcp, &[UdpPort(67), UdpPort(68)])?
+        .register(&http::Http, &[TcpPort(80), TcpPort(8000), TcpPort(8080)])?
+        .register(&tls::Tls, &[443, 465, 853, 993, 8443].map(TcpPort))?
+        .register(&quic::Quic, &[UdpPort(443)])?;
     Ok(())
 }
 

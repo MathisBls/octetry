@@ -3,7 +3,19 @@
 | Protocol | Specification | Tests |
 |---|---|---|
 | [pcap](pcap.md) | draft-ietf-opsawg-pcap-07 | `octetry-capfile/tests/pcap.rs` |
+| [pcapng](pcapng.md) | draft-ietf-opsawg-pcapng | `octetry-capfile/tests/pcapng.rs` |
 | [Ethernet](ethernet.md) | IEEE 802.3, IANA EtherType registry | `octetry-protocols/tests/` |
-| [IPv4](ipv4.md) | RFC 791, 1071, 2474, 3168 | `octetry-protocols/tests/` |
-| [TCP](tcp.md) | RFC 9293, 9768 | `octetry-protocols/tests/` |
-| [UDP](udp.md) | RFC 768 | `octetry-protocols/tests/` |
+| [Link types](link-types.md) | LINKTYPE registry | `octetry-protocols/tests/network.rs` |
+| [VLAN](vlan.md) | IEEE 802.1Q | `octetry-protocols/tests/network.rs` |
+| [ARP](arp.md) | RFC 826, 5227 | `octetry-protocols/tests/network.rs` |
+| [IPv4](ipv4.md) | RFC 791, 1071, 1108, 2113, 2474, 3168 | `octetry-protocols/tests/` |
+| [IPv6](ipv6.md) | RFC 8200, 4302, 5095, 6946, 8754 | `octetry-protocols/tests/network.rs` |
+| [ICMP](icmp.md) | RFC 792, 1191 | `octetry-protocols/tests/network.rs` |
+| [ICMPv6](icmpv6.md) | RFC 4443, 4861, 8106 | `octetry-protocols/tests/network.rs` |
+| [TCP](tcp.md) | RFC 9293, 9768, 2018, 7323 | `octetry-protocols/tests/` |
+| [UDP](udp.md) | RFC 768, 6935, 8200 | `octetry-protocols/tests/` |
+| [DNS](dns.md) | RFC 1035, 3596, 6762, 6891, 9460 | `octetry-protocols/tests/applications*.rs` |
+| [DHCP](dhcp.md) | RFC 2131, 2132 | `octetry-protocols/tests/applications*.rs` |
+| [HTTP/1.x](http.md) | RFC 9110, 9112 | `octetry-protocols/tests/applications*.rs` |
+| [TLS](tls.md) | RFC 5246, 8446 | `octetry-protocols/tests/applications*.rs` |
+| [QUIC](quic.md) | RFC 8999, 9000, 9369 | `octetry-protocols/tests/applications*.rs` |

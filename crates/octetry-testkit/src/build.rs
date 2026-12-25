@@ -61,7 +61,7 @@ impl Ipv4Builder {
 }
 
 /// Every part except the last must have an even length.
-fn checksum(parts: &[&[u8]]) -> u16 {
+pub(crate) fn checksum(parts: &[&[u8]]) -> u16 {
     let mut sum = 0u16;
     for (i, byte) in parts.concat().into_iter().enumerate() {
         let word = if i % 2 == 0 { u16::from(byte) << 8 } else { u16::from(byte) };
@@ -137,6 +137,85 @@ impl Pcap {
         }
         self.bytes.extend(data);
         self
+    }
+    /// File contents.
+    pub fn finish(self) -> Vec<u8> {
+        self.bytes
+    }
+}
+
+/// Pcapng file under construction.
+pub struct Pcapng {
+    big_endian: bool,
+    bytes: Vec<u8>,
+}
+
+impl Pcapng {
+    /// Writes the header of the first section.
+    pub fn new(big_endian: bool) -> Self {
+        Self { big_endian, bytes: Vec::new() }.section(big_endian)
+    }
+    /// Starts another section, whose length is left unspecified.
+    #[must_use]
+    pub fn section(mut self, big_endian: bool) -> Self {
+        self.big_endian = big_endian;
+        let version = [self.u16(1), self.u16(0)].concat();
+        let body = [&self.u32(0x1A2B_3C4D)[..], &version, &[0xFF; 8]].concat();
+        self.block(0x0A0D_0D0A, &body)
+    }
+    fn u16(&self, value: u16) -> [u8; 2] {
+        if self.big_endian { value.to_be_bytes() } else { value.to_le_bytes() }
+    }
+    fn u32(&self, value: u32) -> [u8; 4] {
+        if self.big_endian { value.to_be_bytes() } else { value.to_le_bytes() }
+    }
+    /// Appends a block of any type. The body is padded to a multiple of 4 bytes.
+    #[must_use]
+    pub fn block(mut self, kind: u32, body: &[u8]) -> Self {
+        let padding = body.len().next_multiple_of(4) - body.len();
+        let total = u32::try_from(12 + body.len() + padding).expect("block too long");
+        let (kind, total) = (self.u32(kind), self.u32(total));
+        for part in [&kind, &total, body, &[0; 3][..padding], &total] {
+            self.bytes.extend(part);
+        }
+        self
+    }
+    /// Describes an interface. Option values are given as they appear in the file.
+    #[must_use]
+    pub fn interface(self, link_type: u16, snaplen: u32, options: &[(u16, &[u8])]) -> Self {
+        let mut body = [self.u16(link_type), self.u16(0)].concat();
+        body.extend(self.u32(snaplen));
+        for (code, value) in options {
+            body.extend(self.u16(*code));
+            body.extend(self.u16(u16::try_from(value.len()).expect("option too long")));
+            body.extend(*value);
+            body.resize(body.len().next_multiple_of(4), 0);
+        }
+        if !options.is_empty() {
+            body.extend([0; 4]);
+        }
+        self.block(1, &body)
+    }
+    /// Appends an enhanced packet block, fully captured. `time` is in interface units.
+    #[must_use]
+    pub fn packet(self, interface: u32, time: u64, data: &[u8]) -> Self {
+        let len = u32::try_from(data.len()).expect("packet too long");
+        self.record(interface, time, len, len, data)
+    }
+    /// Appends an enhanced packet block with arbitrary lengths.
+    #[must_use]
+    pub fn record(self, interface: u32, time: u64, incl: u32, orig: u32, data: &[u8]) -> Self {
+        let high = u32::try_from(time >> 32).expect("32 bits");
+        let low = u32::try_from(time & 0xFFFF_FFFF).expect("32 bits");
+        let fields = [interface, high, low, incl, orig].map(|word| self.u32(word));
+        let body = [fields.as_flattened(), data].concat();
+        self.block(6, &body)
+    }
+    /// Appends a simple packet block.
+    #[must_use]
+    pub fn simple_packet(self, original_len: u32, data: &[u8]) -> Self {
+        let body = [&self.u32(original_len)[..], data].concat();
+        self.block(3, &body)
     }
     /// File contents.
     pub fn finish(self) -> Vec<u8> {

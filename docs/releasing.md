@@ -1,5 +1,16 @@
 # Releasing
 
+Every push to a long-lived branch builds the command line and the installers for Linux, Windows and
+macOS, then publishes them:
+
+| Branch | Environment | Published as |
+|---|---|---|
+| `dev` | development | `nightly`, a pre-release replaced each time |
+| `staging` | staging | `beta`, a pre-release replaced each time |
+| `main` | production | `vX.Y.Z`, once per version |
+
+## A new version
+
 1. List the changes under "Unreleased" in `CHANGELOG.md`, on `dev`.
 2. Run the "Version bump" workflow with `patch`, `minor` or `major`. It opens a pull request to `dev`.
    GitHub does not start CI on pull requests opened by a workflow: close and reopen it.
@@ -13,8 +24,8 @@ The bump also works locally: `python scripts/bump_version.py minor`.
 Once, by an administrator:
 
 ```sh
-gh api repos/OWNER/octetry/rulesets --input .github/rulesets/branches.json
-gh api repos/OWNER/octetry/rulesets --input .github/rulesets/tags.json
+gh api repos/Prismo-Studio/octetry/rulesets --input .github/rulesets/branches.json
+gh api repos/Prismo-Studio/octetry/rulesets --input .github/rulesets/tags.json
 ```
 
 - Settings → Actions → General: allow GitHub Actions to create pull requests.

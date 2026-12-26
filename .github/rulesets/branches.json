@@ -47,6 +47,15 @@
             "context": "test (macos-latest)"
           },
           {
+            "context": "desktop (ubuntu-latest)"
+          },
+          {
+            "context": "desktop (windows-latest)"
+          },
+          {
+            "context": "desktop (macos-latest)"
+          },
+          {
             "context": "msrv"
           },
           {

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" role="img" aria-label="Packet 8 as nested envelopes: Ethernet contains IP, which contains UDP, which contains a DNS question" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="980" height="390" rx="14" fill="#161a1f"/>
+  <rect x="24" y="24" width="932" height="342" rx="14" fill="#20262d" stroke="#5fa3f0" stroke-width="2"/>
+  <text x="48" y="67" font-size="20" font-weight="700" fill="#5fa3f0" text-anchor="start">Ethernet</text>
+  <text x="230" y="67" font-size="17" font-weight="600" fill="#eef0f3" text-anchor="start">Which device on the local network?</text>
+  <text x="932" y="67" font-size="16" font-weight="400" fill="#a9b1bc" text-anchor="end">To the router</text>
+  <rect x="54" y="96" width="872" height="252" rx="14" fill="#161a1f" stroke="#a98bf0" stroke-width="2"/>
+  <text x="78" y="139" font-size="20" font-weight="700" fill="#a98bf0" text-anchor="start">IP</text>
+  <text x="230" y="139" font-size="17" font-weight="600" fill="#eef0f3" text-anchor="start">Which computer in the world?</text>
+  <text x="902" y="139" font-size="16" font-weight="400" fill="#a9b1bc" text-anchor="end">To 1.1.1.1</text>
+  <rect x="84" y="168" width="812" height="162" rx="14" fill="#20262d" stroke="#e39a55" stroke-width="2"/>
+  <text x="108" y="211" font-size="20" font-weight="700" fill="#e39a55" text-anchor="start">UDP</text>
+  <text x="230" y="211" font-size="17" font-weight="600" fill="#eef0f3" text-anchor="start">Which program on that computer?</text>
+  <text x="872" y="211" font-size="16" font-weight="400" fill="#a9b1bc" text-anchor="end">To port 53, the DNS service</text>
+  <rect x="114" y="240" width="752" height="72" rx="14" fill="#161a1f" stroke="#3fcfa8" stroke-width="2"/>
+  <text x="138" y="283" font-size="20" font-weight="700" fill="#3fcfa8" text-anchor="start">DNS</text>
+  <text x="230" y="283" font-size="17" font-weight="600" fill="#eef0f3" text-anchor="start">What does it say?</text>
+  <text x="842" y="283" font-size="16" font-weight="400" fill="#a9b1bc" text-anchor="end">Where is www.example.com?</text>
+</svg>

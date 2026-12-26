@@ -1,6 +1,9 @@
-//! TCP (RFC 9293), with the AE flag of RFC 9768.
+//! TCP (RFC 9293), with the AE flag of RFC 9768 and the options of RFC 7323 and 2018.
 
-use crate::checksum::{self, ChecksumStatus};
+use crate::{
+    checksum,
+    options::{Format, Options, RawOption, read},
+};
 use octetry_core::{
     Base, ByteRange, DiagnosticKind, DissectionContext, Dissector, FieldKind, FieldSpec,
     FieldValue, Input, LayerView, Next, ProtocolId, ProtocolSpec, Route, Stop, StoredValue,
@@ -10,6 +13,9 @@ use std::fmt;
 const DEC: FieldKind = FieldKind::Unsigned(Base::Dec);
 const HEX: FieldKind = FieldKind::Unsigned(Base::Hex);
 const MIN_HEADER: u32 = 20;
+const IP_PROTOCOL: u8 = 6;
+/// Largest window scale (RFC 7323 section 2.3).
+const MAX_WINDOW_SHIFT: u8 = 14;
 
 /// Source port.
 pub static SOURCE_PORT: FieldSpec =
@@ -54,8 +60,34 @@ pub static CHECKSUM_STATUS: FieldSpec =
     FieldSpec::new("tcp.checksum.status", "Checksum Status", DEC).with_names(checksum::status_name);
 /// Urgent pointer.
 pub static URGENT_POINTER: FieldSpec = FieldSpec::new("tcp.urgent_pointer", "Urgent Pointer", DEC);
-/// Options, not decoded.
+/// Options: the raw bytes, with one child per option.
 pub static OPTIONS: FieldSpec = FieldSpec::new("tcp.options", "Options", FieldKind::Bytes);
+/// One option; the value is its kind.
+pub static OPTION_KIND: FieldSpec =
+    FieldSpec::new("tcp.option_kind", "Option", DEC).with_names(option_name);
+/// Length of an option, kind and length included.
+pub static OPTION_LENGTH: FieldSpec = FieldSpec::new("tcp.option_len", "Option Length", DEC);
+/// Data of an option that is not decoded further.
+pub static OPTION_DATA: FieldSpec =
+    FieldSpec::new("tcp.option_data", "Option Data", FieldKind::Bytes);
+/// Maximum segment size.
+pub static MSS: FieldSpec = FieldSpec::new("tcp.options.mss_val", "Maximum Segment Size", DEC);
+/// Window scale, as a shift count.
+pub static WINDOW_SHIFT: FieldSpec =
+    FieldSpec::new("tcp.options.wscale.shift", "Window Scale Shift", DEC);
+/// Factor to apply to the windows of the sender: 2 to the power of the shift.
+pub static WINDOW_MULTIPLIER: FieldSpec =
+    FieldSpec::new("tcp.options.wscale.multiplier", "Window Multiplier", DEC);
+/// First sequence number of a SACK block.
+pub static SACK_LEFT: FieldSpec = FieldSpec::new("tcp.options.sack_le", "SACK Left Edge", DEC);
+/// Sequence number following a SACK block.
+pub static SACK_RIGHT: FieldSpec = FieldSpec::new("tcp.options.sack_re", "SACK Right Edge", DEC);
+/// Timestamp of the sender.
+pub static TIMESTAMP_VALUE: FieldSpec =
+    FieldSpec::new("tcp.options.timestamp.tsval", "Timestamp Value", DEC);
+/// Timestamp being echoed.
+pub static TIMESTAMP_ECHO: FieldSpec =
+    FieldSpec::new("tcp.options.timestamp.tsecr", "Timestamp Echo Reply", DEC);
 /// Payload length on the wire. Computed: it maps to no bytes.
 pub static PAYLOAD_LENGTH: FieldSpec = FieldSpec::new("tcp.len", "Payload Length", DEC);
 
@@ -84,9 +116,37 @@ pub static TCP: ProtocolSpec = ProtocolSpec {
         &CHECKSUM_STATUS,
         &URGENT_POINTER,
         &OPTIONS,
+        &OPTION_KIND,
+        &OPTION_LENGTH,
+        &OPTION_DATA,
+        &MSS,
+        &WINDOW_SHIFT,
+        &WINDOW_MULTIPLIER,
+        &SACK_LEFT,
+        &SACK_RIGHT,
+        &TIMESTAMP_VALUE,
+        &TIMESTAMP_ECHO,
         &PAYLOAD_LENGTH,
     ],
 };
+
+fn option_name(value: u64) -> Option<&'static str> {
+    Some(match value {
+        0 => "End of options",
+        1 => "No operation",
+        2 => "Maximum segment size",
+        3 => "Window scale",
+        4 => "SACK permitted",
+        5 => "SACK",
+        8 => "Timestamps",
+        19 => "MD5 signature",
+        28 => "User timeout",
+        29 => "Authentication",
+        30 => "Multipath TCP",
+        34 => "Fast Open cookie",
+        _ => return None,
+    })
+}
 
 /// Mask, field and summary name of each flag, high bit first.
 static FLAG_BITS: [(u16, &FieldSpec, &str); 9] = [
@@ -114,6 +174,7 @@ impl Dissector for Tcp {
         mut input: Input<'a>,
         cx: &mut DissectionContext<'_>,
     ) -> Result<Next<'a>, Stop> {
+        let segment = input;
         let src = cx.u16(&mut input, &SOURCE_PORT)?;
         let dst = cx.u16(&mut input, &DESTINATION_PORT)?;
         cx.set_ports(src, dst);
@@ -133,17 +194,28 @@ impl Dissector for Tcp {
         cx.u16(&mut input, &WINDOW)?;
         let (raw, range) = cx.array(&mut input, &CHECKSUM)?;
         let found = (u16::from_be_bytes(raw), range);
-        checksum::emit(cx, &CHECKSUM, &CHECKSUM_STATUS, found, ChecksumStatus::Unverified);
+        let sum = checksum::transport_sum(segment, IP_PROTOCOL, segment.wire_len());
+        let status = checksum::judge_transport(cx, found, sum);
+        checksum::emit(cx, &CHECKSUM, &CHECKSUM_STATUS, found, status);
         cx.u16(&mut input, &URGENT_POINTER)?;
 
         let Some(options_len) = header_len.checked_sub(MIN_HEADER) else {
-            let kind =
-                DiagnosticKind::InvalidLength { declared: header_len, min: MIN_HEADER, max: 60 };
+            let kind = DiagnosticKind::LengthOutOfRange {
+                what: "header length",
+                declared: header_len,
+                min: MIN_HEADER,
+                max: 60,
+            };
             return Err(cx.fail(kind, header_len_range));
         };
         if options_len > 0 {
-            let (_, range) = cx.take(&mut input, options_len)?;
-            cx.add(&OPTIONS, StoredValue::Bytes(range), range);
+            let (bytes, range) = cx.take(&mut input, options_len)?;
+            cx.group(&OPTIONS, StoredValue::Bytes(range), range, |cx| {
+                let mut options = Options::new(bytes, range, Format::Whole);
+                while let Some(option) = options.next(cx) {
+                    emit_option(cx, &option);
+                }
+            });
         }
         let payload_len = StoredValue::Unsigned(input.wire_len().into());
         cx.add(&PAYLOAD_LENGTH, payload_len, ByteRange::at(input.offset(), 0));
@@ -184,4 +256,61 @@ fn emit_flags(cx: &mut DissectionContext<'_>, flags: u16, range: ByteRange) {
             cx.add(field, StoredValue::Bool(flags & mask != 0), at);
         }
     });
+}
+
+fn emit_option(cx: &mut DissectionContext<'_>, option: &RawOption<'_>) {
+    let number = |value: u32| StoredValue::Unsigned(value.into());
+    cx.group(&OPTION_KIND, number(option.kind.into()), option.range, |cx| {
+        if let Some((length, range)) = option.length_field() {
+            cx.add(&OPTION_LENGTH, length, range);
+        }
+        let decoded = match option.kind {
+            0 | 1 => Some(()),
+            2 => option.exact(cx, "MSS option length").map(|mss| {
+                let value = number(u16::from_be_bytes(mss).into());
+                cx.add(&MSS, value, option.data_range());
+            }),
+            3 => option.exact(cx, "window scale option length").map(|[shift]| {
+                let range = option.data_range();
+                cx.add(&WINDOW_SHIFT, number(shift.into()), range);
+                if shift > MAX_WINDOW_SHIFT {
+                    let text = "window scale is above 14, receivers use 14";
+                    cx.report(DiagnosticKind::Anomaly(text), range);
+                }
+                cx.add(&WINDOW_MULTIPLIER, number(1 << shift.min(MAX_WINDOW_SHIFT)), range);
+            }),
+            4 => option.exact::<0>(cx, "SACK permitted option length").map(|_| ()),
+            5 => emit_sack(cx, option),
+            8 => {
+                option.exact::<8>(cx, "timestamps option length").map(|[a, b, c, d, rest @ ..]| {
+                    let value = number(u32::from_be_bytes([a, b, c, d]));
+                    cx.add(&TIMESTAMP_VALUE, value, option.at(0, 4));
+                    cx.add(&TIMESTAMP_ECHO, number(u32::from_be_bytes(rest)), option.at(4, 4));
+                })
+            }
+            _ => None,
+        };
+        if decoded.is_none() && !option.data.is_empty() {
+            let range = option.data_range();
+            cx.add(&OPTION_DATA, StoredValue::Bytes(range), range);
+        }
+    });
+}
+
+/// SACK blocks (RFC 2018): pairs of sequence numbers, one at least.
+fn emit_sack(cx: &mut DissectionContext<'_>, option: &RawOption<'_>) -> Option<()> {
+    if option.data.is_empty() || !option.data.len().is_multiple_of(8) {
+        let text = "SACK option does not hold a whole number of blocks";
+        cx.report(DiagnosticKind::Malformed(text), option.range);
+        return None;
+    }
+    let mut offset = 0;
+    for (at, field) in
+        (0..option.data.len()).step_by(4).zip([&SACK_LEFT, &SACK_RIGHT].into_iter().cycle())
+    {
+        let edge = u32::from_be_bytes(read(option.data, at)?);
+        cx.add(field, StoredValue::Unsigned(edge.into()), option.at(offset, 4));
+        offset += 4;
+    }
+    Some(())
 }

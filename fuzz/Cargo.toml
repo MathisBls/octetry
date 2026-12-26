@@ -14,12 +14,21 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 octetry-capfile = { path = "../crates/octetry-capfile" }
 octetry-core = { path = "../crates/octetry-core" }
+octetry-filter = { path = "../crates/octetry-filter" }
 octetry-protocols = { path = "../crates/octetry-protocols" }
+octetry-reassembly = { path = "../crates/octetry-reassembly" }
 octetry-testkit = { path = "../crates/octetry-testkit" }
 
 [[bin]]
 name = "fuzz_pcap"
 path = "fuzz_targets/fuzz_pcap.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_pcapng"
+path = "fuzz_targets/fuzz_pcapng.rs"
 test = false
 doc = false
 bench = false
@@ -48,6 +57,153 @@ bench = false
 [[bin]]
 name = "fuzz_udp"
 path = "fuzz_targets/fuzz_udp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_filter"
+path = "fuzz_targets/fuzz_filter.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_dns"
+path = "fuzz_targets/fuzz_dns.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_vlan"
+path = "fuzz_targets/fuzz_vlan.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_dns_tcp"
+path = "fuzz_targets/fuzz_dns_tcp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_arp"
+path = "fuzz_targets/fuzz_arp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_dhcp"
+path = "fuzz_targets/fuzz_dhcp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ipv6"
+path = "fuzz_targets/fuzz_ipv6.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_http"
+path = "fuzz_targets/fuzz_http.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_icmp"
+path = "fuzz_targets/fuzz_icmp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_tls"
+path = "fuzz_targets/fuzz_tls.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_icmpv6"
+path = "fuzz_targets/fuzz_icmpv6.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_quic"
+path = "fuzz_targets/fuzz_quic.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ah"
+path = "fuzz_targets/fuzz_ah.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ipv6_routing"
+path = "fuzz_targets/fuzz_ipv6_routing.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ipv6_fragment"
+path = "fuzz_targets/fuzz_ipv6_fragment.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ipv6_options"
+path = "fuzz_targets/fuzz_ipv6_options.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_raw_ip"
+path = "fuzz_targets/fuzz_raw_ip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_loopback"
+path = "fuzz_targets/fuzz_loopback.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_sll"
+path = "fuzz_targets/fuzz_sll.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_sll2"
+path = "fuzz_targets/fuzz_sll2.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_reassembly"
+path = "fuzz_targets/fuzz_reassembly.rs"
 test = false
 doc = false
 bench = false

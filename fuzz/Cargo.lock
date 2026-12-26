@@ -82,18 +82,35 @@ name = "octetry-core"
 version = "0.1.0"
 
 [[package]]
+name = "octetry-filter"
+version = "0.1.0"
+dependencies = [
+ "octetry-core",
+ "thiserror",
+]
+
+[[package]]
 name = "octetry-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "octetry-capfile",
  "octetry-core",
+ "octetry-filter",
  "octetry-protocols",
+ "octetry-reassembly",
  "octetry-testkit",
 ]
 
 [[package]]
 name = "octetry-protocols"
+version = "0.1.0"
+dependencies = [
+ "octetry-core",
+]
+
+[[package]]
+name = "octetry-reassembly"
 version = "0.1.0"
 dependencies = [
  "octetry-core",

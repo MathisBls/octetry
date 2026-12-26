@@ -9,13 +9,13 @@ use octetry_protocols::{default_registry, ethernet, ipv4, tcp, udp};
 use octetry_testkit::{Ipv4Builder, ethernet as frame, packet, tcp as segment, udp as datagram};
 
 /// SYN from 192.168.1.10:53123 to 93.184.216.34:443, bytes written by hand from the
-/// RFCs. The IPv4 checksum was worked out separately.
+/// RFCs. Both checksums were worked out separately.
 const SYN: [u8; 58] = [
     0x02, 0, 0, 0, 0, 0x02, 0x02, 0, 0, 0, 0, 0x01, 0x08, 0x00, // Ethernet
     0x45, 0xB9, 0x00, 0x2C, 0x12, 0x34, 0x40, 0x00, 0x40, 0x06, 0x30, 0x52, // IPv4
     192, 168, 1, 10, 93, 184, 216, 34, // addresses
     0xCF, 0x83, 0x01, 0xBB, 0x00, 0x00, 0x03, 0xE8, 0x00, 0x00, 0x00, 0x00, // TCP
-    0x61, 0xC2, 0xFA, 0xF0, 0xAB, 0xCD, 0x00, 0x07, // offset 6, AE CWR ECE SYN
+    0x61, 0xC2, 0xFA, 0xF0, 0xCE, 0xBA, 0x00, 0x07, // offset 6, AE CWR ECE SYN
     0x02, 0x04, 0x05, 0xB4, // MSS option
 ];
 
@@ -32,6 +32,10 @@ fn field<'a>(view: DissectionView<'a>, spec: &'static FieldSpec) -> Option<Field
 
 fn kinds(view: DissectionView<'_>) -> Vec<DiagnosticKind> {
     view.dissection().diagnostics().iter().map(|d| d.kind).collect()
+}
+
+fn out_of_range(what: &'static str, declared: u32, min: u32, max: u32) -> DiagnosticKind {
+    DiagnosticKind::LengthOutOfRange { what, declared, min, max }
 }
 
 fn protocols(view: DissectionView<'_>) -> Vec<&'static str> {
@@ -52,10 +56,16 @@ fn ipv4_frame(protocol: u8, payload: &[u8]) -> Vec<u8> {
     frame(0x0800, &ip(protocol).build(payload))
 }
 
+/// Same, with a correct TCP checksum.
+fn tcp_frame(mut segment: Vec<u8>) -> Vec<u8> {
+    segment[16..18].fill(0);
+    frame(0x0800, &ip(6).build_with_checksum(segment, 16))
+}
+
 #[test]
 fn hand_written_packet_has_exact_values_and_ranges() {
     use FieldValue::{Bool, Bytes, Ipv4, Mac, Unsigned};
-    let expected: [(&FieldSpec, FieldValue<'_>, u32, u32); 43] = [
+    let expected: [(&FieldSpec, FieldValue<'_>, u32, u32); 46] = [
         (&ethernet::DESTINATION, Mac([2, 0, 0, 0, 0, 2]), 0, 6),
         (&ethernet::SOURCE, Mac([2, 0, 0, 0, 0, 1]), 6, 12),
         (&ethernet::ETHERTYPE, Unsigned(0x0800), 12, 14),
@@ -92,10 +102,13 @@ fn hand_written_packet_has_exact_values_and_ranges() {
         (&tcp::FLAG_SYN, Bool(true), 47, 48),
         (&tcp::FLAG_FIN, Bool(false), 47, 48),
         (&tcp::WINDOW, Unsigned(64240), 48, 50),
-        (&tcp::CHECKSUM, Unsigned(0xABCD), 50, 52),
-        (&tcp::CHECKSUM_STATUS, Unsigned(2), 50, 52),
+        (&tcp::CHECKSUM, Unsigned(0xCEBA), 50, 52),
+        (&tcp::CHECKSUM_STATUS, Unsigned(1), 50, 52),
         (&tcp::URGENT_POINTER, Unsigned(7), 52, 54),
         (&tcp::OPTIONS, Bytes(&[2, 4, 5, 0xB4]), 54, 58),
+        (&tcp::OPTION_KIND, Unsigned(2), 54, 58),
+        (&tcp::OPTION_LENGTH, Unsigned(4), 55, 56),
+        (&tcp::MSS, Unsigned(1460), 56, 58),
         (&tcp::PAYLOAD_LENGTH, Unsigned(0), 58, 58),
         (&tcp::TCP.root, FieldValue::None, 34, 58),
         (&ipv4::IPV4.root, FieldValue::None, 14, 34),
@@ -155,7 +168,7 @@ fn ethernet_type_and_length_boundaries() {
     });
     for undefined in [1501, 0x05FF] {
         with(&frame(undefined, &payload), 1514, |view| {
-            assert_eq!(kinds(view), [DiagnosticKind::MalformedField]);
+            assert!(matches!(kinds(view)[..], [DiagnosticKind::Malformed(_)]));
         });
     }
     with(&frame(0x0600, &payload), 1514, |view| {
@@ -169,9 +182,9 @@ fn ethernet_type_and_length_boundaries() {
         assert_eq!((rest.range.start(), rest.range.end()), (14, 17));
     });
     with(&frame(47, &[9; 46]), 60, |view| {
-        assert_eq!(kinds(view), [DiagnosticKind::InvalidLength { declared: 47, min: 0, max: 46 }]);
+        assert_eq!(kinds(view), [out_of_range("payload length", 47, 0, 46)]);
     });
-    with(&frame(0x86DD, &[]), 14, |view| assert_eq!(info(view), "IPv6 (0x86dd)"));
+    with(&frame(0x88CC, &[]), 14, |view| assert_eq!(info(view), "LLDP (0x88cc)"));
 }
 
 #[test]
@@ -203,7 +216,7 @@ fn ipv4_invalid_headers() {
     });
     // IHL below 5: fixed fields are kept, the payload is not guessed.
     with(&patched(14, 0x44), 42, |view| {
-        assert_eq!(kinds(view), [DiagnosticKind::InvalidLength { declared: 16, min: 20, max: 60 }]);
+        assert_eq!(kinds(view), [out_of_range("header length", 16, 20, 60)]);
         assert_eq!(field(view, &ipv4::SOURCE), Some(FieldValue::Ipv4([10, 0, 0, 1].into())));
         assert_eq!(field(view, &ipv4::CHECKSUM_STATUS), Some(FieldValue::Unsigned(2)));
         assert_eq!(protocols(view), ["Ethernet", "IPv4"]);
@@ -215,13 +228,13 @@ fn ipv4_invalid_headers() {
     });
     // Total length below the header length.
     with(&patched(17, 19), 42, |view| {
-        let invalid = DiagnosticKind::InvalidLength { declared: 19, min: 20, max: 28 };
+        let invalid = out_of_range("total length", 19, 20, 28);
         assert!(kinds(view).contains(&invalid));
         assert_eq!(protocols(view), ["Ethernet", "IPv4"]);
     });
     // Total length beyond the frame: reported, and the payload is still decoded.
     with(&patched(17, 29), 42, |view| {
-        let invalid = DiagnosticKind::InvalidLength { declared: 29, min: 20, max: 28 };
+        let invalid = out_of_range("total length", 29, 20, 28);
         assert!(kinds(view).contains(&invalid));
         assert_eq!(protocols(view), ["Ethernet", "IPv4", "UDP"]);
     });
@@ -246,6 +259,12 @@ fn ipv4_checksum_is_judged_only_when_computed() {
     with(&data[..33], data.len(), |view| {
         assert_eq!(field(view, &ipv4::CHECKSUM_STATUS), Some(FieldValue::Unsigned(2)));
     });
+    // Zero: left to the network card, which had not sent the packet yet.
+    data[24..26].fill(0);
+    with(&data, data.len(), |view| {
+        assert_eq!(kinds(view), []);
+        assert_eq!(field(view, &ipv4::CHECKSUM_STATUS), Some(FieldValue::Unsigned(4)));
+    });
 }
 
 #[test]
@@ -262,7 +281,7 @@ fn ipv4_zero_total_length_uses_the_frame() {
 
 #[test]
 fn ethernet_padding_is_not_payload() {
-    let mut data = ipv4_frame(6, &segment(1, 2, 0x10, &[], &[]));
+    let mut data = tcp_frame(segment(1, 2, 0x10, &[], &[]));
     data.resize(60, 0xEE);
     with(&data, 60, |view| {
         assert_eq!(field(view, &tcp::PAYLOAD_LENGTH), Some(FieldValue::Unsigned(0)));
@@ -311,10 +330,10 @@ fn fragments() {
 
 #[test]
 fn unsupported_ip_protocol_is_a_note() {
-    let data = ipv4_frame(1, &[8, 0, 0, 0]);
+    let data = ipv4_frame(132, &[8, 0, 0, 0]);
     with(&data, data.len(), |view| {
-        assert_eq!(kinds(view), [DiagnosticKind::UnsupportedProtocol(Route::IpProtocol(1))]);
-        assert_eq!(info(view), "ICMP (1)");
+        assert_eq!(kinds(view), [DiagnosticKind::UnsupportedProtocol(Route::IpProtocol(132))]);
+        assert_eq!(info(view), "SCTP (132)");
         assert_eq!(view.dissection().undissected().unwrap().reason, OpaqueReason::Unsupported);
     });
 }
@@ -324,14 +343,17 @@ fn tcp_every_data_offset() {
     for words in 0..=15u8 {
         let mut tcp_bytes = segment(1, 2, 0x18, &[], &[0; 40]);
         tcp_bytes[12] = words << 4;
-        let data = ipv4_frame(6, &tcp_bytes);
+        let data = tcp_frame(tcp_bytes.clone());
         with(&data, data.len(), |view| {
             let header = u64::from(words) * 4;
             assert_eq!(field(view, &tcp::HEADER_LENGTH), Some(FieldValue::Unsigned(header)));
             // Fixed fields survive a bad offset.
             assert_eq!(field(view, &tcp::URGENT_POINTER), Some(FieldValue::Unsigned(0)));
             if words < 5 {
-                assert!(matches!(kinds(view)[..], [DiagnosticKind::InvalidLength { .. }]));
+                assert!(matches!(
+                    kinds(view)[..],
+                    [DiagnosticKind::LengthOutOfRange { what: "header length", .. }]
+                ));
                 assert_eq!(field(view, &tcp::PAYLOAD_LENGTH), None);
             } else {
                 assert_eq!(kinds(view), []);
@@ -343,7 +365,7 @@ fn tcp_every_data_offset() {
     // Options announced beyond the segment.
     let mut tcp_bytes = segment(1, 2, 2, &[], &[]);
     tcp_bytes[12] = 0x60;
-    let data = ipv4_frame(6, &tcp_bytes);
+    let data = tcp_frame(tcp_bytes.clone());
     with(&data, data.len(), |view| {
         assert_eq!(kinds(view), [DiagnosticKind::UnexpectedEnd { needed: 4, available: 0 }]);
     });
@@ -363,7 +385,7 @@ fn tcp_each_flag_alone_and_extreme_values() {
         (0x01, &tcp::FLAG_FIN),
     ];
     for (bit, _) in flags {
-        let data = ipv4_frame(6, &segment(1, 2, bit, &[], &[]));
+        let data = tcp_frame(segment(1, 2, bit, &[], &[]));
         with(&data, data.len(), |view| {
             for (other, spec) in flags {
                 assert_eq!(field(view, spec), Some(FieldValue::Bool(other == bit)), "{bit:#x}");
@@ -372,7 +394,9 @@ fn tcp_each_flag_alone_and_extreme_values() {
     }
     let mut tcp_bytes = vec![0xFF; 60];
     tcp_bytes[12] = 0xF1;
-    let data = ipv4_frame(6, &tcp_bytes);
+    // Valid options: no operation.
+    tcp_bytes[20..].fill(1);
+    let data = tcp_frame(tcp_bytes.clone());
     with(&data, data.len(), |view| {
         let max = FieldValue::Unsigned(u32::MAX.into());
         assert_eq!(field(view, &tcp::SEQUENCE), Some(max));
@@ -380,7 +404,7 @@ fn tcp_each_flag_alone_and_extreme_values() {
         assert_eq!(kinds(view), []);
     });
     tcp_bytes[12] = 0xFF;
-    let data = ipv4_frame(6, &tcp_bytes);
+    let data = tcp_frame(tcp_bytes.clone());
     with(&data, data.len(), |view| {
         assert_eq!(kinds(view), [DiagnosticKind::Anomaly("reserved TCP bits are set")]);
     });
@@ -389,11 +413,11 @@ fn tcp_each_flag_alone_and_extreme_values() {
 #[test]
 fn udp_lengths_and_checksum_presence() {
     for declared in 0..=20u16 {
-        let mut bytes = datagram(53122, 53, &[1; 8]);
+        let mut bytes = datagram(53122, 5300, &[1; 8]);
         bytes[4..6].copy_from_slice(&declared.to_be_bytes());
         let data = ipv4_frame(17, &bytes);
         with(&data, data.len(), |view| {
-            let kind = DiagnosticKind::InvalidLength { declared: declared.into(), min: 8, max: 16 };
+            let kind = out_of_range("datagram length", declared.into(), 8, 16);
             let expected = if (8..=16).contains(&declared) { vec![] } else { vec![kind] };
             assert_eq!(kinds(view), expected, "length {declared}");
             assert_eq!(field(view, &udp::CHECKSUM_STATUS), Some(FieldValue::Unsigned(3)));
@@ -405,7 +429,7 @@ fn udp_lengths_and_checksum_presence() {
     }
     let data = frame(0x0800, &ip(17).build_with_checksum(datagram(1, 2, b"x"), 6));
     with(&data, data.len(), |view| {
-        assert_eq!(field(view, &udp::CHECKSUM_STATUS), Some(FieldValue::Unsigned(2)));
+        assert_eq!(field(view, &udp::CHECKSUM_STATUS), Some(FieldValue::Unsigned(1)));
         let addresses = (Address::Ipv4([10, 0, 0, 1].into()), Address::Ipv4([10, 0, 0, 2].into()));
         assert_eq!(view.dissection().endpoints().addresses, Some(addresses));
     });

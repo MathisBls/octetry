@@ -1,10 +1,13 @@
 //! IPv4 (RFC 791), with DSCP (RFC 2474) and ECN (RFC 3168).
 
-use crate::checksum::{self, ChecksumStatus};
+use crate::{
+    checksum,
+    options::{Format, Options, RawOption, read},
+};
 use octetry_core::{
     Address, Base, ByteRange, DiagnosticKind, DissectionContext, Dissector, FieldKind, FieldSpec,
-    FieldValue, Input, LayerView, Next, OpaqueReason, ProtocolId, ProtocolSpec, Route, Stop,
-    StoredValue,
+    FieldValue, Input, LayerView, Next, OpaqueReason, ProtocolId, ProtocolSpec, PseudoHeader,
+    Route, Stop, StoredValue,
 };
 use std::{fmt, net::Ipv4Addr};
 
@@ -50,8 +53,29 @@ pub static SOURCE: FieldSpec =
 /// Destination address.
 pub static DESTINATION: FieldSpec =
     FieldSpec::new("ip.dst", "Destination Address", FieldKind::Ipv4).with_aliases(&["ip.addr"]);
-/// Options, not decoded.
+/// Options: the raw bytes, with one child per option.
 pub static OPTIONS: FieldSpec = FieldSpec::new("ip.options", "Options", FieldKind::Bytes);
+/// One option; the value is its type.
+pub static OPTION_TYPE: FieldSpec =
+    FieldSpec::new("ip.opt.type", "Option", DEC).with_names(option_name);
+/// Length of an option, type and length included.
+pub static OPTION_LENGTH: FieldSpec = FieldSpec::new("ip.opt.len", "Option Length", DEC);
+/// Data of an option that is not decoded further.
+pub static OPTION_DATA: FieldSpec = FieldSpec::new("ip.opt.data", "Option Data", FieldKind::Bytes);
+/// Position, in the option and from 1, of the next address or timestamp to use.
+pub static OPTION_POINTER: FieldSpec = FieldSpec::new("ip.opt.ptr", "Pointer", DEC);
+/// Address of a route or timestamp option.
+pub static OPTION_ADDRESS: FieldSpec =
+    FieldSpec::new("ip.opt.addr", "Route Address", FieldKind::Ipv4);
+/// Hosts that had no room left to record their timestamp.
+pub static OPTION_OVERFLOW: FieldSpec = FieldSpec::new("ip.opt.overflow", "Overflow", DEC);
+/// Layout of the timestamp option.
+pub static OPTION_FLAG: FieldSpec =
+    FieldSpec::new("ip.opt.flag", "Flag", DEC).with_names(timestamp_flag_name);
+/// Milliseconds since midnight UT, unless the high bit is set.
+pub static OPTION_TIMESTAMP: FieldSpec = FieldSpec::new("ip.opt.time_stamp", "Timestamp", DEC);
+/// Router alert value; 0 asks routers to examine the packet.
+pub static OPTION_ROUTER_ALERT: FieldSpec = FieldSpec::new("ip.opt.ra", "Router Alert", DEC);
 
 /// Protocol description.
 pub static IPV4: ProtocolSpec = ProtocolSpec {
@@ -76,10 +100,19 @@ pub static IPV4: ProtocolSpec = ProtocolSpec {
         &SOURCE,
         &DESTINATION,
         &OPTIONS,
+        &OPTION_TYPE,
+        &OPTION_LENGTH,
+        &OPTION_DATA,
+        &OPTION_POINTER,
+        &OPTION_ADDRESS,
+        &OPTION_OVERFLOW,
+        &OPTION_FLAG,
+        &OPTION_TIMESTAMP,
+        &OPTION_ROUTER_ALERT,
     ],
 };
 
-fn ecn_name(value: u64) -> Option<&'static str> {
+pub(crate) fn ecn_name(value: u64) -> Option<&'static str> {
     Some(match value {
         0 => "Not-ECT",
         1 => "ECT(1)",
@@ -89,17 +122,49 @@ fn ecn_name(value: u64) -> Option<&'static str> {
     })
 }
 
-fn protocol_name(value: u64) -> Option<&'static str> {
+fn option_name(value: u64) -> Option<&'static str> {
     Some(match value {
+        0 => "End of options",
+        1 => "No operation",
+        7 => "Record route",
+        68 => "Timestamp",
+        130 => "Security",
+        131 => "Loose source route",
+        134 => "Commercial security",
+        136 => "Stream identifier",
+        137 => "Strict source route",
+        148 => "Router alert",
+        _ => return None,
+    })
+}
+
+fn timestamp_flag_name(value: u64) -> Option<&'static str> {
+    Some(match value {
+        0 => "Timestamps only",
+        1 => "Addresses and timestamps",
+        3 => "Prespecified addresses",
+        _ => return None,
+    })
+}
+
+/// Name of an IP protocol number, also used as an IPv6 next header.
+pub(crate) fn protocol_name(value: u64) -> Option<&'static str> {
+    Some(match value {
+        0 => "Hop-by-hop options",
         1 => "ICMP",
         2 => "IGMP",
+        4 => "IPv4",
         6 => "TCP",
         17 => "UDP",
         41 => "IPv6",
+        43 => "Routing header",
+        44 => "Fragment header",
         47 => "GRE",
         50 => "ESP",
         51 => "AH",
         58 => "ICMPv6",
+        59 => "No next header",
+        60 => "Destination options",
         89 => "OSPF",
         132 => "SCTP",
         _ => return None,
@@ -152,13 +217,24 @@ impl Dissector for Ipv4 {
 
         // The fixed part is decoded even when IHL is wrong; what follows it is unknown.
         let Some(options_len) = header_len.checked_sub(MIN_HEADER) else {
-            let kind =
-                DiagnosticKind::InvalidLength { declared: header_len, min: MIN_HEADER, max: 60 };
+            let kind = DiagnosticKind::LengthOutOfRange {
+                what: "header length",
+                declared: header_len,
+                min: MIN_HEADER,
+                max: 60,
+            };
             return Err(cx.fail(kind, header_len_range));
         };
+        let mut is_final_destination = true;
         if options_len > 0 {
-            let (_, range) = cx.take(&mut input, options_len)?;
-            cx.add(&OPTIONS, StoredValue::Bytes(range), range);
+            let (bytes, range) = cx.take(&mut input, options_len)?;
+            cx.group(&OPTIONS, StoredValue::Bytes(range), range, |cx| {
+                let mut options = Options::new(bytes, range, Format::Whole);
+                while let Some(option) = options.next(cx) {
+                    emit_option(cx, &option);
+                    is_final_destination &= !is_pending_route(&option);
+                }
+            });
         }
 
         let frame_len = start.wire_len();
@@ -169,7 +245,8 @@ impl Dissector for Ipv4 {
             input
         } else {
             if total_len < header_len || total_len > frame_len {
-                let kind = DiagnosticKind::InvalidLength {
+                let kind = DiagnosticKind::LengthOutOfRange {
+                    what: "total length",
                     declared: total_len,
                     min: header_len,
                     max: frame_len,
@@ -187,6 +264,10 @@ impl Dissector for Ipv4 {
             return Ok(Next::Done);
         }
         let payload = if more_fragments { payload.first_fragment() } else { payload };
+        // A wrong total length leaves the end of the datagram unknown.
+        let is_delimited = total_len != 0 && total_len <= frame_len && is_final_destination;
+        let addresses = PseudoHeader::V4 { src: src.into(), dst: dst.into() };
+        let payload = payload.with_pseudo_header(is_delimited.then_some(addresses));
         Ok(Next::Protocol(Route::IpProtocol(protocol), payload))
     }
 
@@ -241,17 +322,78 @@ fn verify_checksum(
         .ok()
         .filter(|_| header_len >= MIN_HEADER && header_len <= start.wire_len())
         .and_then(|len| start.captured().get(..len));
-    let status = match header.map(checksum::internet) {
-        None => ChecksumStatus::Unverified,
-        Some(0) => ChecksumStatus::Valid,
-        Some(residue) => {
-            // Removes the contribution of the stored value from the sum.
-            let sum = u32::from(!residue) + u32::from(!found);
-            let folded = (sum & 0xFFFF) + (sum >> 16);
-            let computed = !u16::try_from(folded).unwrap_or(u16::MAX);
-            cx.report(DiagnosticKind::InvalidChecksum { found, computed }, range);
-            ChecksumStatus::Invalid
-        }
-    };
+    let status = checksum::judge_header(cx, (found, range), header.map(checksum::sum));
     checksum::emit(cx, &CHECKSUM, &CHECKSUM_STATUS, (found, range), status);
+}
+
+/// True for a source route with addresses left to visit: the destination of the
+/// header is then not the one that transport checksums cover.
+fn is_pending_route(option: &RawOption<'_>) -> bool {
+    let pointer = option.data.first().map_or(0, |&pointer| u32::from(pointer));
+    matches!(option.kind, 131 | 137) && pointer <= option.range.len()
+}
+
+fn emit_option(cx: &mut DissectionContext<'_>, option: &RawOption<'_>) {
+    let kind = StoredValue::Unsigned(option.kind.into());
+    cx.group(&OPTION_TYPE, kind, option.range, |cx| {
+        if let Some((length, range)) = option.length_field() {
+            cx.add(&OPTION_LENGTH, length, range);
+        }
+        match option.kind {
+            0 | 1 => {}
+            7 | 131 | 137 => emit_route(cx, option),
+            68 => emit_timestamps(cx, option),
+            148 => {
+                if let Some(raw) = option.exact(cx, "router alert option length") {
+                    let value = StoredValue::Unsigned(u16::from_be_bytes(raw).into());
+                    cx.add(&OPTION_ROUTER_ALERT, value, option.data_range());
+                }
+            }
+            _ if option.data.is_empty() => {}
+            _ => {
+                let range = option.data_range();
+                cx.add(&OPTION_DATA, StoredValue::Bytes(range), range);
+            }
+        }
+    });
+}
+
+/// Record route and source routes: a pointer, then addresses.
+fn emit_route(cx: &mut DissectionContext<'_>, option: &RawOption<'_>) {
+    let Some((&pointer, addresses)) = option.data.split_first() else {
+        let text = "route option has no pointer";
+        return cx.report(DiagnosticKind::Malformed(text), option.range);
+    };
+    cx.add(&OPTION_POINTER, StoredValue::Unsigned(pointer.into()), option.at(0, 1));
+    let (addresses, rest) = addresses.as_chunks::<4>();
+    for (address, offset) in addresses.iter().zip((1..).step_by(4)) {
+        cx.add(&OPTION_ADDRESS, StoredValue::Ipv4((*address).into()), option.at(offset, 4));
+    }
+    if !rest.is_empty() {
+        let text = "route option does not hold a whole number of addresses";
+        cx.report(DiagnosticKind::Malformed(text), option.range);
+    }
+}
+
+/// Timestamp option: pointer, overflow count and flag, then the entries.
+fn emit_timestamps(cx: &mut DissectionContext<'_>, option: &RawOption<'_>) {
+    let Some([pointer, packed]) = read(option.data, 0) else {
+        let text = "timestamp option is too short for its flag";
+        return cx.report(DiagnosticKind::Malformed(text), option.range);
+    };
+    let (overflow, flag) = (packed >> 4, packed & 0x0F);
+    cx.add(&OPTION_POINTER, StoredValue::Unsigned(pointer.into()), option.at(0, 1));
+    cx.add(&OPTION_OVERFLOW, StoredValue::Unsigned(overflow.into()), option.at(1, 1));
+    cx.add(&OPTION_FLAG, StoredValue::Unsigned(flag.into()), option.at(1, 1));
+    let words = option.data.get(2..).unwrap_or_default().as_chunks::<4>().0;
+    for (index, (word, offset)) in words.iter().zip((2..).step_by(4)).enumerate() {
+        let range = option.at(offset, 4);
+        // Every other word is an address, unless there are only timestamps.
+        if flag != 0 && index % 2 == 0 {
+            cx.add(&OPTION_ADDRESS, StoredValue::Ipv4((*word).into()), range);
+        } else {
+            let value = u32::from_be_bytes(*word);
+            cx.add(&OPTION_TIMESTAMP, StoredValue::Unsigned(value.into()), range);
+        }
+    }
 }

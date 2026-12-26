@@ -6,7 +6,10 @@ an Internet-Draft.
 **Implemented.** Version 2.4, both byte orders, microseconds and nanoseconds, link type, snapshot
 length, FCS length.
 
-**Not implemented.** Writing, pcapng (recognized and refused), versions before 2.4, variants with
+**Writing.** Little-endian, nanoseconds. A packet of another link type, longer than the announced
+snapshot length (256 KiB by default), or dated outside 1970–2106 is refused.
+
+**Not implemented.** Versions before 2.4, variants with
 other magic numbers, compressed files.
 
 **Choices**

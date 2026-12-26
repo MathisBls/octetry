@@ -30,6 +30,14 @@ pub enum DiagnosticKind {
         /// Bytes left in this fragment.
         available: u32,
     },
+    /// The bytes belong to a later part of the stream, usually the next TCP segment.
+    /// This is how streams work, so the packet still counts as complete.
+    ContinuesInStream {
+        /// Bytes required.
+        needed: u32,
+        /// Bytes left in this part.
+        available: u32,
+    },
     /// The packet ends before the structure does: it is malformed.
     UnexpectedEnd {
         /// Bytes required.
@@ -37,13 +45,25 @@ pub enum DiagnosticKind {
         /// Bytes left according to the announced lengths.
         available: u32,
     },
-    /// An announced length is impossible or inconsistent.
+    /// An announced length is impossible or inconsistent. Prefer
+    /// [`Self::LengthOutOfRange`], which says which length.
     InvalidLength {
         /// Value read.
         declared: u32,
         /// Smallest acceptable value.
         min: u32,
         /// Largest acceptable value.
+        max: u32,
+    },
+    /// A named length is impossible or inconsistent.
+    LengthOutOfRange {
+        /// Which length, in lower case: "header length", "MSS option length".
+        what: &'static str,
+        /// Value read, in bytes.
+        declared: u32,
+        /// Smallest acceptable value.
+        min: u32,
+        /// Largest acceptable value, usually what is left of the packet.
         max: u32,
     },
     /// Unexpected version.
@@ -53,6 +73,8 @@ pub enum DiagnosticKind {
     },
     /// Field value forbidden by the specification.
     MalformedField,
+    /// Data forbidden by the specification, explained in words.
+    Malformed(&'static str),
     /// Checksum that was actually computed and differs.
     InvalidChecksum {
         /// Value read.
@@ -74,17 +96,21 @@ impl DiagnosticKind {
         match self {
             Self::CaptureTruncated { .. }
             | Self::ContinuesInFragment { .. }
+            | Self::ContinuesInStream { .. }
             | Self::UnsupportedProtocol(_) => Severity::Note,
             Self::InvalidChecksum { .. } | Self::ResourceLimit | Self::Anomaly(_) => {
                 Severity::Warning
             }
             Self::UnexpectedEnd { .. }
             | Self::InvalidLength { .. }
+            | Self::LengthOutOfRange { .. }
             | Self::InvalidVersion { .. }
-            | Self::MalformedField => Severity::Error,
+            | Self::MalformedField
+            | Self::Malformed(_) => Severity::Error,
         }
     }
-    /// True when bytes are missing through no fault of the packet.
+    /// True when bytes of the packet are missing through no fault of its own.
+    /// `ContinuesInStream` is not: the packet is whole.
     pub const fn is_incomplete(&self) -> bool {
         matches!(self, Self::CaptureTruncated { .. } | Self::ContinuesInFragment { .. })
     }
@@ -94,21 +120,34 @@ impl fmt::Display for DiagnosticKind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::CaptureTruncated { needed, available } => {
-                write!(f, "not captured: {needed} bytes needed, {available} available")
+                write!(f, "cut by the capture: {needed} bytes needed, {available} captured")
             }
             Self::ContinuesInFragment { needed, available } => {
                 write!(f, "continues in another fragment: {needed} bytes needed, {available} here")
             }
+            Self::ContinuesInStream { needed, available } => {
+                write!(f, "continues later in the stream: {needed} bytes needed, {available} here")
+            }
             Self::UnexpectedEnd { needed, available } => {
-                write!(f, "unexpected end: {needed} bytes needed, {available} available")
+                write!(f, "packet ends too early: {needed} bytes needed, {available} left")
             }
             Self::InvalidLength { declared, min, max } => {
                 write!(f, "invalid length {declared}, expected {min} to {max}")
             }
+            Self::LengthOutOfRange { what, declared, min, max } => {
+                write!(f, "{what} is {declared} bytes, ")?;
+                if min == max {
+                    write!(f, "expected {min}")
+                } else if declared < min {
+                    write!(f, "expected at least {min}")
+                } else {
+                    write!(f, "only {max} available")
+                }
+            }
             Self::InvalidVersion { found } => write!(f, "invalid version {found}"),
             Self::MalformedField => f.write_str("malformed field"),
             Self::InvalidChecksum { found, computed } => {
-                write!(f, "invalid checksum 0x{found:04x}, computed 0x{computed:04x}")
+                write!(f, "checksum is 0x{found:04x}, expected 0x{computed:04x}")
             }
             Self::UnsupportedProtocol(route) => match route {
                 Route::LinkType(v) => write!(f, "unsupported link type {v}"),
@@ -118,7 +157,7 @@ impl fmt::Display for DiagnosticKind {
                 Route::UdpPort(v) => write!(f, "unsupported UDP port {v}"),
             },
             Self::ResourceLimit => f.write_str("resource limit reached"),
-            Self::Anomaly(text) => f.write_str(text),
+            Self::Malformed(text) | Self::Anomaly(text) => f.write_str(text),
         }
     }
 }

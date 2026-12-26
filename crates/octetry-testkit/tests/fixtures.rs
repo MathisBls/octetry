@@ -14,7 +14,7 @@ fn committed_fixtures_are_up_to_date() {
     let present: BTreeSet<_> = fs::read_dir(dir)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .filter(|name| name.ends_with(".pcap"))
+        .filter(|name| name.ends_with(".pcap") || name.ends_with(".pcapng"))
         .collect();
     assert_eq!(present, expected);
 }

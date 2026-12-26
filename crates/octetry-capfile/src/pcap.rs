@@ -1,46 +1,14 @@
+use crate::{
+    ByteOrder, PacketLocation, ReadError, ReaderOptions, TimestampPrecision,
+    common::{buffered, read_data, read_full, read_magic},
+};
 use octetry_core::{CapturedPacket, LinkType, PacketMetadata, Timestamp};
-use std::io::{self, BufReader, ErrorKind, Read};
-use thiserror::Error;
+use std::io::{BufReader, Read};
 
 const FILE_HEADER_LEN: usize = 24;
 const RECORD_HEADER_LEN: usize = 16;
-const BUFFER_LEN: usize = 64 * 1024;
 const MAGIC_MICROS: u32 = 0xA1B2_C3D4;
 const MAGIC_NANOS: u32 = 0xA1B2_3C4D;
-const MAGIC_PCAPNG: u32 = 0x0A0D_0D0A;
-
-/// Byte order of the file headers. Packet contents are unaffected.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ByteOrder {
-    /// Least significant byte first.
-    Little,
-    /// Most significant byte first.
-    Big,
-}
-
-impl ByteOrder {
-    fn u16(self, raw: [u8; 2]) -> u16 {
-        match self {
-            Self::Little => u16::from_le_bytes(raw),
-            Self::Big => u16::from_be_bytes(raw),
-        }
-    }
-    fn u32(self, raw: [u8; 4]) -> u32 {
-        match self {
-            Self::Little => u32::from_le_bytes(raw),
-            Self::Big => u32::from_be_bytes(raw),
-        }
-    }
-}
-
-/// Unit of the fractional part of timestamps.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TimestampPrecision {
-    /// Microseconds.
-    Micros,
-    /// Nanoseconds.
-    Nanos,
-}
 
 /// Decoded file header.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,85 +25,6 @@ pub struct PcapHeader {
     pub fcs_len: Option<u8>,
 }
 
-/// Reader settings.
-#[derive(Debug, Clone, Copy)]
-pub struct ReaderOptions {
-    /// Largest record accepted. It bounds the memory used by the reader: a
-    /// corrupted length above it is an error, not an allocation.
-    pub max_packet_len: u32,
-}
-
-impl Default for ReaderOptions {
-    fn default() -> Self {
-        Self { max_packet_len: 256 * 1024 }
-    }
-}
-
-/// Fatal file error. Offsets are relative to the start of the file.
-#[derive(Debug, Error)]
-#[non_exhaustive]
-pub enum ReadError {
-    /// The underlying source failed.
-    #[error("read error at offset {offset}: {source}")]
-    Io {
-        /// Position of the failure.
-        offset: u64,
-        /// Cause.
-        source: io::Error,
-    },
-    /// The file ends inside its header.
-    #[error("file header is truncated: {found} of 24 bytes")]
-    TruncatedFileHeader {
-        /// Bytes present.
-        found: usize,
-    },
-    /// Not a pcap file.
-    #[error("not a pcap file (magic number 0x{0:08x})")]
-    UnknownMagic(u32),
-    /// pcapng file, which this version cannot read.
-    #[error("pcapng files are not supported yet")]
-    PcapngUnsupported,
-    /// Version other than 2.4.
-    #[error("unsupported pcap version {major}.{minor}")]
-    UnsupportedVersion {
-        /// Major version.
-        major: u16,
-        /// Minor version.
-        minor: u16,
-    },
-    /// Reserved bits are set next to the link type.
-    #[error("reserved bits are set in the link type field (0x{0:08x})")]
-    ReservedBits(u32),
-    /// The file ends inside a record header.
-    #[error("record header at offset {offset} is truncated: {found} of 16 bytes")]
-    TruncatedRecordHeader {
-        /// Position of the record.
-        offset: u64,
-        /// Bytes present.
-        found: usize,
-    },
-    /// The file ends inside packet data. The bytes present were delivered first.
-    #[error("record at offset {offset} is truncated: {found} of {expected} data bytes")]
-    TruncatedRecord {
-        /// Position of the record.
-        offset: u64,
-        /// Bytes announced.
-        expected: u32,
-        /// Bytes present.
-        found: usize,
-    },
-    /// Record larger than the configured limit, most likely corruption.
-    #[error("record at offset {offset} announces {len} bytes, above the limit of {limit}")]
-    RecordTooLarge {
-        /// Position of the record.
-        offset: u64,
-        /// Length announced.
-        len: u32,
-        /// Configured limit.
-        limit: u32,
-    },
-}
-
 /// Streaming reader. Memory use is bounded by one packet plus a fixed buffer.
 ///
 /// Reading is buffered internally; pass the raw source.
@@ -147,6 +36,7 @@ pub struct PcapReader<R> {
     buffer: Vec<u8>,
     offset: u64,
     packets: u64,
+    location: Option<PacketLocation>,
     pending: Option<ReadError>,
     finished: bool,
 }
@@ -159,11 +49,23 @@ impl<R: Read> PcapReader<R> {
 
     /// Reads the file header.
     pub fn with_options(source: R, options: ReaderOptions) -> Result<Self, ReadError> {
-        let mut source = BufReader::with_capacity(BUFFER_LEN, source);
-        let mut raw = [0; FILE_HEADER_LEN];
-        let found = read_full(&mut source, &mut raw)
-            .map_err(|source| ReadError::Io { offset: 0, source })?;
-        let header = parse_file_header(&raw, found)?;
+        let mut source = buffered(source);
+        let (magic, found) = read_magic(&mut source)?;
+        Self::open(source, magic, found, options)
+    }
+
+    /// Continues after the magic number, of which `found` bytes were present.
+    pub(crate) fn open(
+        mut source: BufReader<R>,
+        magic: [u8; 4],
+        found: usize,
+        options: ReaderOptions,
+    ) -> Result<Self, ReadError> {
+        let mut rest = [0; FILE_HEADER_LEN - 4];
+        let found = found
+            + read_full(&mut source, &mut rest)
+                .map_err(|source| ReadError::Io { offset: 0, source })?;
+        let header = parse_file_header(magic, &rest, found)?;
         Ok(Self {
             source,
             header,
@@ -171,6 +73,7 @@ impl<R: Read> PcapReader<R> {
             buffer: Vec::new(),
             offset: FILE_HEADER_LEN as u64,
             packets: 0,
+            location: None,
             pending: None,
             finished: false,
         })
@@ -184,6 +87,11 @@ impl<R: Read> PcapReader<R> {
     /// Offset of the next record.
     pub fn position(&self) -> u64 {
         self.offset
+    }
+
+    /// Where the data of the last packet returned is, or `None` before the first one.
+    pub fn location(&self) -> Option<PacketLocation> {
+        self.location
     }
 
     /// Reads the next packet, or `None` at a clean end of file.
@@ -223,13 +131,7 @@ impl<R: Read> PcapReader<R> {
         let Some(len) = usize::try_from(captured_len).ok().filter(|_| captured_len <= limit) else {
             return Err(too_large);
         };
-        if self.buffer.len() < len {
-            self.buffer.resize(len, 0);
-        }
-        let Some(target) = self.buffer.get_mut(..len) else {
-            return Err(too_large);
-        };
-        let found = read_full(&mut self.source, target).map_err(io_error)?;
+        let found = read_data(&mut self.source, &mut self.buffer, len).map_err(io_error)?;
         if found < len {
             let error = ReadError::TruncatedRecord { offset: start, expected: captured_len, found };
             if found == 0 {
@@ -240,7 +142,11 @@ impl<R: Read> PcapReader<R> {
             self.finished = false;
         }
 
-        self.offset = start + RECORD_HEADER_LEN as u64 + found as u64;
+        let data_offset = start + RECORD_HEADER_LEN as u64;
+        let [_, fields @ ..] = words(&raw);
+        let location = PacketLocation::new(data_offset, found, fields);
+        self.offset = location.end();
+        self.location = Some(location);
         self.packets += 1;
         let metadata = PacketMetadata {
             number: self.packets,
@@ -270,10 +176,12 @@ fn timestamp(secs: u32, fraction: u32, precision: TimestampPrecision) -> Timesta
     }
 }
 
-fn parse_file_header(raw: &[u8; FILE_HEADER_LEN], found: usize) -> Result<PcapHeader, ReadError> {
-    let [m0, m1, m2, m3, a0, a1, b0, b1, _, _, _, _, _, _, _, _, s0, s1, s2, s3, l0, l1, l2, l3] =
-        *raw;
-    let magic = [m0, m1, m2, m3];
+fn parse_file_header(
+    magic: [u8; 4],
+    rest: &[u8; FILE_HEADER_LEN - 4],
+    found: usize,
+) -> Result<PcapHeader, ReadError> {
+    let [a0, a1, b0, b1, _, _, _, _, _, _, _, _, s0, s1, s2, s3, l0, l1, l2, l3] = *rest;
     // Identify the format first: a short foreign file is better reported as such.
     let (byte_order, precision) = match (u32::from_be_bytes(magic), u32::from_le_bytes(magic)) {
         _ if found < magic.len() => return Err(ReadError::TruncatedFileHeader { found }),
@@ -281,7 +189,6 @@ fn parse_file_header(raw: &[u8; FILE_HEADER_LEN], found: usize) -> Result<PcapHe
         (MAGIC_NANOS, _) => (ByteOrder::Big, TimestampPrecision::Nanos),
         (_, MAGIC_MICROS) => (ByteOrder::Little, TimestampPrecision::Micros),
         (_, MAGIC_NANOS) => (ByteOrder::Little, TimestampPrecision::Nanos),
-        (MAGIC_PCAPNG, _) => return Err(ReadError::PcapngUnsupported),
         (other, _) => return Err(ReadError::UnknownMagic(other)),
     };
     if found < FILE_HEADER_LEN {
@@ -305,18 +212,4 @@ fn parse_file_header(raw: &[u8; FILE_HEADER_LEN], found: usize) -> Result<PcapHe
         // The field counts 16-bit words.
         fcs_len: (fcs & 0x04 != 0).then_some((fcs >> 4) * 2),
     })
-}
-
-/// Fills `target` as far as the source allows and returns the byte count.
-fn read_full(source: &mut impl Read, target: &mut [u8]) -> io::Result<usize> {
-    let mut filled = 0;
-    while let Some(rest) = target.get_mut(filled..).filter(|rest| !rest.is_empty()) {
-        match source.read(rest) {
-            Ok(0) => break,
-            Ok(n) => filled += n,
-            Err(e) if e.kind() == ErrorKind::Interrupted => {}
-            Err(e) => return Err(e),
-        }
-    }
-    Ok(filled)
 }

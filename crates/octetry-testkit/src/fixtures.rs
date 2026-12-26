@@ -1,4 +1,4 @@
-use crate::{Ipv4Builder, Pcap, ethernet, tcp, udp};
+use crate::{Ipv4Builder, Pcap, Pcapng, ethernet, tcp, udp};
 
 const CLIENT: [u8; 4] = [192, 168, 1, 10];
 const RESOLVER: [u8; 4] = [1, 1, 1, 1];
@@ -106,13 +106,44 @@ fn fragments() -> Vec<u8> {
         .finish()
 }
 
+/// A link type reserved for private use: it will never be supported.
+const PRIVATE_LINK_TYPE: u32 = 147;
+
+fn big_endian_pcapng() -> Vec<u8> {
+    let file = Pcapng::new(true).interface(1, 262_144, &[(2, b"eth0")]);
+    conversation()
+        .iter()
+        .fold(file, |file, (at, frame)| {
+            file.packet(0, u64::from(START) * 1_000_000 + u64::from(*at), frame)
+        })
+        .finish()
+}
+
+/// Ethernet in nanoseconds, then raw IP in units of 2^-20 seconds with an offset.
+fn interfaces() -> Vec<u8> {
+    let start = u64::from(START);
+    let offset = i64::from(START).to_le_bytes();
+    let raw_ip = |frame: Vec<u8>| frame[14..].to_vec();
+    Pcapng::new(false)
+        .interface(1, 262_144, &[(2, b"eth0"), (9, &[9])])
+        .interface(101, 0, &[(2, b"tun0"), (9, &[0x80 | 20]), (14, &offset)])
+        .packet(0, start * 1_000_000_000 + 1, &query())
+        // A name resolution block, to be skipped.
+        .block(4, &[0; 4])
+        .packet(1, 1 << 19, &raw_ip(query()))
+        .packet(1, 1 << 20, &raw_ip(syn()))
+        .packet(0, (start + 2) * 1_000_000_000, &syn())
+        .finish()
+}
+
 /// Every fixture, as (file name, contents). `cargo run -p octetry-testkit
 /// --example write_fixtures` writes them to `fixtures/`.
 pub fn fixtures() -> Vec<(&'static str, Vec<u8>)> {
     let sample = capture(false, false);
     let cut = sample[..sample.len() - 20].to_vec();
-    let raw_ip = Pcap::new(false, false, 262_144, 101).packet(START, 0, &syn()[14..]).finish();
-    vec![
+    let private = Pcap::new(false, false, 262_144, PRIVATE_LINK_TYPE);
+    let unsupported = private.packet(START, 0, &syn()[14..]).finish();
+    let mut files = vec![
         ("sample.pcap", sample),
         ("big_endian.pcap", capture(true, false)),
         ("nanoseconds.pcap", capture(false, true)),
@@ -120,7 +151,13 @@ pub fn fixtures() -> Vec<(&'static str, Vec<u8>)> {
         ("malformed.pcap", malformed()),
         ("snaplen.pcap", snaplen()),
         ("fragments.pcap", fragments()),
-        ("unsupported_link_type.pcap", raw_ip),
+        ("unsupported_link_type.pcap", unsupported),
         ("cut_file.pcap", cut),
-    ]
+        ("big_endian.pcapng", big_endian_pcapng()),
+        ("interfaces.pcapng", interfaces()),
+        ("demo.pcap", crate::demo::capture()),
+        ("applications.pcap", crate::applications::capture()),
+    ];
+    files.extend(crate::network::fixtures());
+    files
 }

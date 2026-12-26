@@ -1,15 +1,37 @@
 # Performance
 
 Measured on 2026-12-26 with an AMD Ryzen 7 9800X3D, 32 GB of memory, Windows 11, Rust 1.94.1,
-release profile. Synthetic packets, one thread. Real captures will give other numbers, and no
-comparison with another tool has been made.
+release profile. Captures are synthetic: `fixtures/demo.pcap` repeated. Real ones will give other
+numbers, and no comparison with another tool has been made.
+
+## Desktop application
+
+Time between the request to open a file and the moment every packet is indexed, measured from the
+interface of the real application. Median of three runs, with the file already in the cache of the
+system: the speed of the disk is not included.
+
+| File | Packets | Ready | Memory, peak | One page of rows | One packet explained | Timeline |
+|---|---|---|---|---|---|---|
+| 256 MiB | 763,700 | 0.52 s | 65 MiB | 1.3 ms | 1.2 ms | 2.6 ms |
+| 512 MiB | 1,527,470 | 1.01 s | 101 MiB | 1.3 ms | 1.2 ms | 4.5 ms |
+| 1 GiB | 3,054,940 | 1.82 s | 173 MiB | 1.3 ms | 1.2 ms | 7.4 ms |
+| 2 GiB | 6,109,950 | 3.74 s | 317 MiB | 1.3 ms | 1.2 ms | 14.1 ms |
+
+Memory is that of the application process, 28 MiB before opening anything. The processes of the web
+view, which belong to the system, are not included. Files were opened one after the other in the same
+window, from the smallest to the largest.
+
+In a live capture of local test traffic, about 3,000 packets per second, the list never showed an
+empty row in 481 consecutive frames.
 
 ## Whole command
 
-`octetry read big.pcap`, output redirected to a file: 1 GiB, 11,538,000 packets made by repeating
-`fixtures/sample.pcap`. **18.5 s, 5.3 MiB peak working set.** The output file is 1.1 GB. One run.
+`octetry read big.pcap`, 1 GiB, 3,054,940 packets, output redirected to a file: **6.5 s, 5.4 MiB peak
+working set.** One run.
 
 ## Library, from memory
+
+Measured before the protocols above TCP and UDP were added, and not repeated since.
 
 | Benchmark | Data | Time | Packets/s | Bytes/s |
 |---|---|---|---|---|

@@ -52,6 +52,12 @@ pub enum Next<'a> {
 pub trait Dissector: Sync {
     /// Decoded protocol.
     fn protocol(&self) -> ProtocolId;
+    /// Whether the payload of a `Next::Guess` looks like this protocol. A TCP segment may
+    /// start in the middle of a message: refusing it leaves it as data of the layer below.
+    /// `Next::Protocol` does not ask.
+    fn accepts(&self, _input: Input<'_>) -> bool {
+        true
+    }
     /// Decodes one layer. Fields emitted before a `Stop` are kept.
     fn dissect<'a>(
         &self,

@@ -27,7 +27,13 @@ pub enum StoredValue {
     Bytes(ByteRange),
     /// Packet text, designated by its range.
     Text(ByteRange),
+    /// Text rebuilt during dissection, such as a decompressed DNS name.
+    Built(BuiltText),
 }
+
+/// Text held by the `Dissection` itself. Only `DissectionContext::add_text` makes one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BuiltText(pub(crate) ByteRange);
 
 /// Resolved value, borrowed from the packet. This is what consumers see.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,7 +65,13 @@ pub enum FieldValue<'a> {
 
 impl StoredValue {
     /// Resolves the value. Text that is not UTF-8 is returned as raw bytes.
+    ///
+    /// `Built` text lives in the `Dissection`, not in the packet: it is `Unavailable`
+    /// here and `FieldRef::value` must be used instead.
     pub fn resolve(self, packet: &[u8]) -> FieldValue<'_> {
+        self.resolve_with(packet, "")
+    }
+    pub(crate) fn resolve_with<'a>(self, packet: &'a [u8], built: &'a str) -> FieldValue<'a> {
         let bytes = |r: ByteRange| r.slice(packet);
         match self {
             Self::None => FieldValue::None,
@@ -76,6 +88,10 @@ impl StoredValue {
                 Some(b) => std::str::from_utf8(b).map_or(FieldValue::Bytes(b), FieldValue::Str),
                 None => FieldValue::Unavailable,
             },
+            Self::Built(BuiltText(r)) => r
+                .slice(built.as_bytes())
+                .and_then(|b| std::str::from_utf8(b).ok())
+                .map_or(FieldValue::Unavailable, FieldValue::Str),
         }
     }
 }

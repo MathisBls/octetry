@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="228 228 568 568" role="img" aria-label="octetry">
+  <title>octetry</title>
+  <linearGradient id="bit" gradientUnits="userSpaceOnUse" x1="640" y1="390" x2="790" y2="270">
+    <stop stop-color="#0fae93"/>
+    <stop offset="1" stop-color="#35c786"/>
+  </linearGradient>
+  <g stroke-width="56" stroke-linejoin="round">
+    <path fill="#565f6d" stroke="#565f6d" d="M451.9 267.3A252 252 0 0 1 572.1 267.3L549.9 322.8A193 193 0 0 0 474.1 322.8Z"/>
+    <path fill="#626b79" stroke="#626b79" d="M296.4 381.5A252 252 0 0 1 381.5 296.4L405.0 351.4A193 193 0 0 0 351.4 405.0Z"/>
+    <path fill="#6f7885" stroke="#6f7885" d="M267.3 572.1A252 252 0 0 1 267.3 451.9L322.8 474.1A193 193 0 0 0 322.8 549.9Z"/>
+    <path fill="#7c8491" stroke="#7c8491" d="M381.5 727.6A252 252 0 0 1 296.4 642.5L351.4 619.0A193 193 0 0 0 405.0 672.6Z"/>
+    <path fill="#88909d" stroke="#88909d" d="M572.1 756.7A252 252 0 0 1 451.9 756.7L474.1 701.2A193 193 0 0 0 549.9 701.2Z"/>
+    <path fill="#949da9" stroke="#949da9" d="M727.6 642.5A252 252 0 0 1 642.5 727.6L619.0 672.6A193 193 0 0 0 672.6 619.0Z"/>
+    <path fill="#a1a9b5" stroke="#a1a9b5" d="M756.7 451.9A252 252 0 0 1 756.7 572.1L701.2 549.9A193 193 0 0 0 701.2 474.1Z"/>
+    <path fill="url(#bit)" stroke="url(#bit)" d="M642.5 296.4A252 252 0 0 1 727.6 381.5L672.6 405.0A193 193 0 0 0 619.0 351.4Z"/>
+  </g>
+</svg>

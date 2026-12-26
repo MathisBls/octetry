@@ -1,8 +1,9 @@
 //! Ethernet II, with recognition of IEEE 802.3 length-delimited frames.
 
 use octetry_core::{
-    Address, Base, DiagnosticKind, DissectionContext, Dissector, FieldKind, FieldSpec, FieldValue,
-    Input, LayerView, Next, OpaqueReason, ProtocolId, ProtocolSpec, Route, Stop, StoredValue,
+    Address, Base, ByteRange, DiagnosticKind, DissectionContext, Dissector, FieldKind, FieldSpec,
+    FieldValue, Input, LayerView, Next, OpaqueReason, ProtocolId, ProtocolSpec, Route, Stop,
+    StoredValue,
 };
 use std::fmt;
 
@@ -29,13 +30,18 @@ pub static ETHERNET: ProtocolSpec = ProtocolSpec {
 const MAX_LENGTH: u16 = 1500;
 const MIN_ETHERTYPE: u16 = 0x0600;
 
-fn ethertype_name(value: u64) -> Option<&'static str> {
+pub(crate) fn ethertype_name(value: u64) -> Option<&'static str> {
     Some(match value {
         0x0800 => "IPv4",
         0x0806 => "ARP",
+        0x8035 => "RARP",
         0x8100 => "802.1Q VLAN",
         0x86dd => "IPv6",
         0x88a8 => "802.1ad VLAN",
+        0x8847 => "MPLS",
+        0x8863 => "PPPoE Discovery",
+        0x8864 => "PPPoE Session",
+        0x888e => "802.1X",
         0x88cc => "LLDP",
         _ => return None,
     })
@@ -62,34 +68,53 @@ impl Dissector for Ethernet {
 
         let (raw, range) = cx.array::<2>(&mut input, &ETHERTYPE)?;
         let value = u16::from_be_bytes(raw);
-        let stored = StoredValue::Unsigned(value.into());
-        if value >= MIN_ETHERTYPE {
-            cx.add(&ETHERTYPE, stored, range);
-            return Ok(Next::Protocol(Route::EtherType(value), input));
-        }
-        cx.add(&LENGTH, stored, range);
-        if value > MAX_LENGTH {
-            // 1501 to 1535 is neither a length nor an EtherType.
-            return Err(cx.fail(DiagnosticKind::MalformedField, range));
-        }
-        let declared = u32::from(value);
-        if declared > input.wire_len() {
-            let kind = DiagnosticKind::InvalidLength { declared, min: 0, max: input.wire_len() };
-            cx.report(kind, range);
-        }
-        Ok(Next::Opaque(OpaqueReason::Unsupported, input.truncate(declared)))
+        type_or_length(cx, input, (&ETHERTYPE, &LENGTH), (value, range))
     }
 
     fn write_info(&self, layer: LayerView<'_>, out: &mut dyn fmt::Write) -> fmt::Result {
-        if let Some(FieldValue::Unsigned(value)) = layer.get(&ETHERTYPE) {
-            match ethertype_name(value) {
-                Some(name) => write!(out, "{name} (0x{value:04x})"),
-                None => write!(out, "EtherType 0x{value:04x}"),
-            }
-        } else if let Some(FieldValue::Unsigned(value)) = layer.get(&LENGTH) {
-            write!(out, "IEEE 802.3 length {value}")
-        } else {
-            Ok(())
+        write_type_or_length(layer, (&ETHERTYPE, &LENGTH), out)
+    }
+}
+
+/// Emits the EtherType or length that ends an Ethernet header or a VLAN tag, and
+/// leads to the payload. `fields` are the EtherType and the length.
+pub(crate) fn type_or_length<'a>(
+    cx: &mut DissectionContext<'_>,
+    input: Input<'a>,
+    fields: (&'static FieldSpec, &'static FieldSpec),
+    (value, range): (u16, ByteRange),
+) -> Result<Next<'a>, Stop> {
+    let stored = StoredValue::Unsigned(value.into());
+    if value >= MIN_ETHERTYPE {
+        cx.add(fields.0, stored, range);
+        return Ok(Next::Protocol(Route::EtherType(value), input));
+    }
+    cx.add(fields.1, stored, range);
+    if value > MAX_LENGTH {
+        let text = "values 1501 to 1535 are neither a length nor an EtherType";
+        return Err(cx.fail(DiagnosticKind::Malformed(text), range));
+    }
+    let (declared, max) = (u32::from(value), input.wire_len());
+    if declared > max {
+        let what = "payload length";
+        cx.report(DiagnosticKind::LengthOutOfRange { what, declared, min: 0, max }, range);
+    }
+    Ok(Next::Opaque(OpaqueReason::Unsupported, input.truncate(declared)))
+}
+
+pub(crate) fn write_type_or_length(
+    layer: LayerView<'_>,
+    fields: (&'static FieldSpec, &'static FieldSpec),
+    out: &mut dyn fmt::Write,
+) -> fmt::Result {
+    if let Some(FieldValue::Unsigned(value)) = layer.get(fields.0) {
+        match ethertype_name(value) {
+            Some(name) => write!(out, "{name} (0x{value:04x})"),
+            None => write!(out, "EtherType 0x{value:04x}"),
         }
+    } else if let Some(FieldValue::Unsigned(value)) = layer.get(fields.1) {
+        write!(out, "IEEE 802.3 length {value}")
+    } else {
+        Ok(())
     }
 }

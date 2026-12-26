@@ -1,0 +1,19 @@
+[package]
+name = "octetry-analysis"
+description = "What the octetry command line and desktop application share: values as text, reassembly inputs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+octetry-capfile.workspace = true
+octetry-core.workspace = true
+octetry-protocols.workspace = true
+octetry-reassembly.workspace = true
+
+[dev-dependencies]
+octetry-testkit.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,45 @@
+[package]
+name = "octetry-desktop"
+description = "Desktop application of the octetry packet analyzer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Its own workspace: the libraries and the command line build without any interface toolkit.
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+octetry-analysis = { path = "../../../crates/octetry-analysis" }
+octetry-capfile = { path = "../../../crates/octetry-capfile" }
+octetry-capture = { path = "../../../crates/octetry-capture" }
+octetry-core = { path = "../../../crates/octetry-core" }
+octetry-explain = { path = "../../../crates/octetry-explain" }
+octetry-filter = { path = "../../../crates/octetry-filter" }
+octetry-protocols = { path = "../../../crates/octetry-protocols" }
+octetry-reassembly = { path = "../../../crates/octetry-reassembly" }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+indexing_slicing = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+cast_possible_truncation = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

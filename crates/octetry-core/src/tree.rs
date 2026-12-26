@@ -8,6 +8,13 @@ use std::ptr;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct NodeId(pub(crate) u32);
 
+impl NodeId {
+    /// Rank in the dissection: unique within a packet, meaningless across packets.
+    pub fn index(self) -> u32 {
+        self.0
+    }
+}
+
 /// Stored node. Fields are private: the memory layout may evolve.
 #[derive(Debug, Clone, Copy)]
 pub struct FieldNode {
@@ -103,6 +110,8 @@ pub struct Dissection {
     pub(crate) endpoints: Endpoints,
     /// The capture holds fewer bytes than the wire did.
     pub(crate) cut: bool,
+    /// Arena of `StoredValue::Built`, bounded by `MAX_BUILT_TEXT`.
+    pub(crate) text: String,
 }
 
 impl Dissection {
@@ -113,6 +122,7 @@ impl Dissection {
         self.undissected = None;
         self.endpoints = Endpoints::default();
         self.cut = false;
+        self.text.clear();
     }
     /// Diagnostics, in discovery order.
     pub fn diagnostics(&self) -> &[Diagnostic] {
@@ -222,7 +232,7 @@ impl<'a> FieldRef<'a> {
     }
     /// Typed value.
     pub fn value(self) -> FieldValue<'a> {
-        self.node.value.resolve(self.view.bytes)
+        self.node.value.resolve_with(self.view.bytes, &self.view.dissection.text)
     }
     /// Bytes to highlight.
     pub fn range(self) -> ByteRange {

@@ -10,8 +10,14 @@ project. No third-party capture is included. A test fails if a file and its gene
 | `malformed.pcap` | Wrong version, IHL, total length, UDP length, data offset, checksum; short frame |
 | `snaplen.pcap` | Packets cut in the payload, TCP, IPv4 and Ethernet |
 | `fragments.pcap` | UDP datagram in two IPv4 fragments |
-| `unsupported_link_type.pcap` | Raw IP (LINKTYPE 101) |
+| `unsupported_link_type.pcap` | Link type 147, reserved for private use |
+| `network.pcap` | ARP, VLAN, ICMP, IPv4 options, AH, wrong TCP checksum and option, ICMPv6, IPv6 extension headers and fragments |
+| `raw_ip.pcap`, `loopback.pcap`, `linux_cooked.pcap`, `linux_cooked_v2.pcap` | An IPv4 and an IPv6 ping over link types 101, 0, 113 and 276 |
+| `demo.pcap` | A made-up session: joining a network, a web page, an encrypted connection, a few problems, a ping. The sample of the desktop application |
+| `applications.pcap` | DNS over UDP, TCP and multicast; DHCP; HTTP/1.1; TLS hellos; QUIC headers |
 | `cut_file.pcap` | `sample.pcap` without its last 20 bytes |
+| `big_endian.pcapng` | Same packets as `sample.pcap` |
+| `interfaces.pcapng` | Two interfaces: Ethernet in nanoseconds, raw IP in 2^-20 s with a time offset |
 
 To regenerate them:
 

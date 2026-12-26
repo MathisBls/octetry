@@ -88,7 +88,7 @@ fn rejects_what_is_not_a_supported_file() {
         header_error(&file)
     };
     assert!(matches!(patched(0, b"GIF8"), ReadError::UnknownMagic(0x4749_4638)));
-    assert!(matches!(patched(0, &[0x0A, 0x0D, 0x0D, 0x0A]), ReadError::PcapngUnsupported));
+    assert!(matches!(patched(0, &[0x0A, 0x0D, 0x0D, 0x0A]), ReadError::UnknownMagic(0x0A0D_0D0A)));
     assert!(matches!(patched(6, &[3]), ReadError::UnsupportedVersion { major: 2, minor: 3 }));
     assert!(matches!(patched(22, &[1]), ReadError::ReservedBits(0x0001_0001)));
     assert!(matches!(patched(23, &[0x08]), ReadError::ReservedBits(_)));

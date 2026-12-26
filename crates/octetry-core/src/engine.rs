@@ -1,7 +1,7 @@
 use crate::tree::Layer;
 use crate::{
     ByteRange, CapturedPacket, DiagnosticKind, Dissection, DissectionContext, DissectionView,
-    DissectorRegistry, Input, Next, OpaqueReason, Route, StoredValue, Undissected,
+    Dissector, DissectorRegistry, Input, Next, OpaqueReason, Route, StoredValue, Undissected,
 };
 
 /// Per-packet bounds.
@@ -67,6 +67,7 @@ impl Engine {
             depth: 0,
             exhausted: false,
             consumed: 0,
+            text_len: 0,
         };
         let wire_len = packet.metadata.original_len.max(captured);
         if captured > packet.metadata.original_len {
@@ -93,7 +94,9 @@ impl Engine {
                     (found, input, OpaqueReason::Unsupported)
                 }
                 Next::Guess(routes, input) => {
-                    let found = routes.into_iter().find_map(|r| self.registry.lookup(r));
+                    let accepts = |d: &&dyn Dissector| d.accepts(input);
+                    let found =
+                        routes.into_iter().find_map(|r| self.registry.lookup(r).filter(accepts));
                     (found.filter(|_| input.wire_len() > 0), input, OpaqueReason::Data)
                 }
             };

@@ -1,0 +1,18 @@
+[package]
+name = "octetry-explain"
+description = "Plain-language explanations of packets for the octetry packet analyzer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+octetry-core.workspace = true
+
+[dev-dependencies]
+octetry-protocols.workspace = true
+octetry-testkit.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

@@ -18,8 +18,7 @@ What exists, what is left before a public alpha, and what could follow. Evidence
 
 ## Before the alpha
 
-- Real live captures on Linux and macOS.
-- CI running on the three systems, with the tshark comparison.
+- Real use on Linux and macOS, live capture included.
 - Long fuzzing campaigns.
 - Signed installers.
 

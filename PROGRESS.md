@@ -1,14 +1,17 @@
 # Progress
 
-What has been checked, how, and what has not. Last full run: 2026-12-26, on Windows 11 only.
+What has been checked, how, and what has not. Last full run: 2026-12-26, on Windows 11 and in CI.
 
 ## Verified
 
 | Criterion | Evidence |
 |---|---|
 | Formatting, Clippy with `-D warnings`, rustdoc | Clean, libraries and application |
-| Tests of the libraries and the command line | All pass; the tshark comparison is ignored, since it needs tshark |
+| Tests of the libraries and the command line | All pass on Linux, Windows and macOS, in CI |
 | Tests of the application | 15 in Rust, 6 for the interface, type check without warning |
+| Comparison with tshark | Same values for 16 fields, Ethernet to TCP and UDP, on four captures |
+| Fuzzing | 30 seconds per target in CI, no crash. This is a smoke test, not a campaign |
+| Minimum Rust version of the libraries, licenses | CI builds with 1.88 and runs `cargo deny` |
 | Field values, byte ranges, partial results | `octetry-protocols/tests` |
 | No panic, limits, determinism on random and damaged input | property tests of the parsing crates |
 | Out-of-order, repeated, conflicting and missing segments | `octetry-reassembly/tests` |
@@ -20,13 +23,11 @@ What has been checked, how, and what has not. Last full run: 2026-12-26, on Wind
 
 - **Translations**: Spanish, German and Russian have not been reviewed by a native speaker.
 - **Live capture on Linux and macOS**, over Wi-Fi, or without the right to capture.
-- **Linux and macOS**: CI is configured but has never run.
+- **The application on Linux and macOS**: CI builds and tests it, but nobody has opened its window.
 - **The installer**: built, never installed. It is not signed, so Windows will warn about it.
-- **Comparison with tshark**: written, never executed.
-- **Fuzzing**: the targets type-check. No campaign has been run.
-- **Minimum Rust versions**: declared from the dependencies; built only with 1.94.1.
-- **License audit**: licenses were listed by hand; `cargo deny` has not run.
-- **Release workflows and repository rules**: written, never executed.
+- **Long fuzzing campaigns**.
+- **Minimum Rust version of the application**: declared from its dependencies.
+- **The version bump workflow**: written, never executed.
 
 ## Known limits
 
@@ -37,4 +38,4 @@ What has been checked, how, and what has not. Last full run: 2026-12-26, on Wind
 
 ## Next
 
-[The list before a public alpha](ROADMAP.md#before-the-alpha), starting with the CI on three systems.
+[The list before a public alpha](ROADMAP.md#before-the-alpha), starting with real use on Linux and macOS.

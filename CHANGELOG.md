@@ -7,8 +7,8 @@ break the API.
 
 ## 0.1.0 - 2026-12-26
 
-First release. It has been run on Windows 11 only: the Linux and macOS builds are untested, and the
-installers are not signed.
+First release. It has been used on Windows 11 only: the Linux and macOS builds have passed automatic
+tests and nothing more. The installers are not signed.
 
 ### Desktop application
 

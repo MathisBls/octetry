@@ -122,28 +122,18 @@ $ octetry read fixtures/demo.pcap --filter dns
 
 ## How it works
 
-```mermaid
-flowchart LR
-    source["File or network card"] --> bytes["Raw bytes"]
-    bytes --> layers["Layers: Ethernet, IP, TCP, DNS…"]
-    layers --> index["Small index in memory"]
-    layers --> talks["Conversations put back in order"]
-    index --> screen["What you see"]
-    talks --> screen
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
+  <img src="docs/images/flow-light.svg" alt="A file or a network card gives raw bytes. octetry opens their layers, keeps a small index and puts conversations back in order, then shows plain sentences">
+</picture>
 
-A packet is a set of envelopes, each inside the next. octetry opens them one at a time:
+A packet is a set of envelopes, each inside the next. octetry opens them one at a time.
+Here is packet 8 of the example:
 
-```mermaid
-flowchart LR
-    subgraph eth["Ethernet: which device on the local network"]
-        subgraph ip["IP: which computer in the world"]
-            subgraph udp["UDP: which program"]
-                dns["DNS: where is www.example.com?"]
-            end
-        end
-    end
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/envelopes-dark.svg">
+  <img src="docs/images/envelopes-light.svg" alt="Packet 8 of the example: an Ethernet envelope contains an IP one, which contains a UDP one, which contains a DNS question">
+</picture>
 
 ### What a checksum is
 

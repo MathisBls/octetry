@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces the run of the previous one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -85,9 +90,10 @@ jobs:
       - run: rustup toolchain install nightly --profile minimal
       - run: cargo install cargo-fuzz --locked
       - run: |
-          for target in $(cargo +nightly fuzz list); do
-            cargo +nightly fuzz run "$target" -- -max_total_time=30
-          done
+          cargo +nightly fuzz build
+          # One target per core. xargs fails if any of them does.
+          cargo +nightly fuzz list |
+            xargs -P "$(nproc)" -I {} cargo +nightly fuzz run {} -- -max_total_time=30
 
   dependencies:
     runs-on: ubuntu-latest

@@ -9,7 +9,11 @@ use octetry_capfile::CaptureReader;
 use octetry_core::{Detail, Dissection, Engine, FieldSpec, FieldValue, ResourceLimits};
 use octetry_protocols::{default_registry, ethernet, ipv4, tcp, udp};
 use serde_json::Value;
-use std::{fs::File, process::Command};
+use std::{
+    fs::File,
+    io::Write,
+    process::{Command, Stdio},
+};
 
 /// Fields whose meaning is the same on both sides.
 static FIELDS: [&FieldSpec; 16] = [
@@ -53,11 +57,22 @@ fn compare(fixture: &str) {
     let path = format!("{}/../../fixtures/{fixture}", env!("CARGO_MANIFEST_DIR"));
     let mut command = Command::new("tshark");
     // Reassembly is not implemented here, so it is disabled there.
-    command.args(["-n", "-o", "ip.defragment:FALSE", "-T", "json", "-r", &path]);
+    command.args(["-n", "-o", "ip.defragment:FALSE", "-T", "json", "-r", "-"]);
     for field in FIELDS {
         command.args(["-e", field.name]);
     }
-    let output = command.output().expect("tshark must be installed to run this test");
+    // Through standard input: some systems forbid tshark to open files in a home directory.
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("tshark must be installed to run this test");
+    let (mut input, capture) = (child.stdin.take().unwrap(), std::fs::read(&path).unwrap());
+    // A write error means that tshark stopped early: its own message is more useful.
+    let writer = std::thread::spawn(move || drop(input.write_all(&capture)));
+    let output = child.wait_with_output().unwrap();
+    writer.join().unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     let packets: Vec<Value> = serde_json::from_slice(&output.stdout).unwrap();
 

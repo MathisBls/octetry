@@ -18,8 +18,8 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 | Branch | Role |
 |---|---|
-| `dev` | Daily work. Open pull requests here. |
-| `staging` | Release candidate: `dev` is merged here for final checks. |
+| `dev` | Daily work. Open pull requests here. Published as `nightly`. |
+| `staging` | Release candidate: `dev` is merged here for final checks. Published as `beta`. |
 | `main` | Released code. A new version merged here is tagged and published. |
 
 Maintainers: [docs/releasing.md](docs/releasing.md).

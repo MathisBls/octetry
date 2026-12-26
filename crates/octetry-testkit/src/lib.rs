@@ -9,10 +9,18 @@
     reason = "test code: a wrong fixture must fail loudly"
 )]
 
+mod applications;
 mod build;
+mod demo;
 mod fixtures;
 mod invariants;
+mod network;
 
-pub use build::{Ipv4Builder, Pcap, ethernet, tcp, udp};
+pub use applications::{
+    application_frames, client_hello, dhcp, dns_message, dns_name, dns_record, server_hello,
+    tls_record,
+};
+pub use build::{Ipv4Builder, Pcap, Pcapng, ethernet, tcp, udp};
 pub use fixtures::fixtures;
 pub use invariants::{check, packet};
+pub use network::{arp, icmp, ipv6, ipv6_with_checksum, ndp_prefix, sll, sll2, tcp_options, vlan};

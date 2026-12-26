@@ -11,10 +11,11 @@ mod engine;
 mod packet;
 mod registry;
 mod spec;
+mod text;
 mod tree;
 mod value;
 
-pub use context::{DissectionContext, Input};
+pub use context::{DissectionContext, Input, PseudoHeader};
 pub use diagnostic::{Diagnostic, DiagnosticKind, Severity, Stop};
 pub use engine::{Detail, Engine, ResourceLimits};
 pub use packet::{
@@ -24,11 +25,12 @@ pub use registry::{
     Dissector, DissectorRegistry, Next, OpaqueReason, RegistryBuilder, RegistryError, Route,
 };
 pub use spec::{Base, FieldKind, FieldSpec, ProtocolId, ProtocolSpec};
+pub use text::is_unsafe_char;
 pub use tree::{
     Dissection, DissectionView, FieldNode, FieldRef, FieldTree, Layer, LayerView, NodeId,
     PacketStatus, Undissected,
 };
-pub use value::{FieldValue, StoredValue};
+pub use value::{BuiltText, FieldValue, StoredValue};
 
 #[cfg(test)]
 mod tests;

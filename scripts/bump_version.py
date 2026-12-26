@@ -45,7 +45,17 @@ def main():
     text = manifest.read_text(encoding="utf-8")
     text = re.sub(rf'(path = "crates/[^"]+", version = )"{re.escape(old)}"', rf'\g<1>"{new}"', text)
     manifest.write_text(text, encoding="utf-8", newline="\n")
-    for directory in (ROOT, ROOT / "fuzz"):
+
+    # The desktop application is its own workspace, released with the same version.
+    desktop = ROOT / "apps" / "desktop"
+    replace(desktop / "package.json", f'"version": "{old}"', f'"version": "{new}"')
+    replace(desktop / "src-tauri" / "Cargo.toml", f'\nversion = "{old}"\nedition', f'\nversion = "{new}"\nedition')
+    lock = desktop / "package-lock.json"
+    # The project itself is the only entry named "octetry-desktop": twice, at the top.
+    entry = f'"name": "octetry-desktop",\n{{}}"version": "{old}"'
+    for indent in ("  ", "      "):
+        replace(lock, entry.format(indent), entry.format(indent).replace(old, new))
+    for directory in (ROOT, ROOT / "fuzz", desktop / "src-tauri"):
         subprocess.run(["cargo", "update", "--workspace", "--quiet"], cwd=directory, check=True)
     print(new)
 

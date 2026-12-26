@@ -1,19 +1,18 @@
 use anstream::{AutoStream, ColorChoice};
 use anstyle::{AnsiColor, Style};
+use octetry_analysis::{display_value, elapsed};
 use octetry_capfile::TimestampPrecision;
 use octetry_core::{
-    Address, Dissection, DissectionView, PacketMetadata, PacketStatus, Severity, Timestamp,
+    Address, Dissection, DissectionView, FieldKind, FieldSpec, FieldValue, PacketMetadata,
+    PacketStatus, Severity, Timestamp,
 };
-use std::{
-    fmt::Write as _,
-    io::{self, BufWriter, Write},
-};
+use std::io::{self, BufWriter, Write};
 
 pub(crate) const ERROR: Style = AnsiColor::Red.on_default().bold();
 const BUFFER_LEN: usize = 64 * 1024;
-const MUTED: Style = Style::new().dimmed();
-const TITLE: Style = Style::new().bold();
-const WARNING: Style = AnsiColor::Yellow.on_default();
+pub(crate) const MUTED: Style = Style::new().dimmed();
+pub(crate) const TITLE: Style = Style::new().bold();
+pub(crate) const WARNING: Style = AnsiColor::Yellow.on_default();
 
 /// Packet counters.
 #[derive(Default)]
@@ -47,7 +46,7 @@ pub(crate) struct Row<'a> {
 /// Whether to use color is decided once. Removing escape codes afterwards would split
 /// every line into many small writes, which standard output flushes one by one.
 pub(crate) struct Output {
-    writer: Box<dyn Write>,
+    pub(crate) writer: Box<dyn Write>,
     color: bool,
 }
 
@@ -64,7 +63,7 @@ impl Output {
     pub(crate) fn flush(&mut self) -> io::Result<()> {
         self.writer.flush()
     }
-    fn style(&self, style: Style) -> Style {
+    pub(crate) fn style(&self, style: Style) -> Style {
         if self.color { style } else { Style::new() }
     }
 }
@@ -108,6 +107,8 @@ pub(crate) fn row(out: &mut Output, row: Row<'_>, info: &mut String) -> io::Resu
     let color = out.style(match protocol {
         "TCP" => AnsiColor::Cyan.on_default(),
         "UDP" => AnsiColor::Blue.on_default(),
+        "DNS" | "DHCP" | "ARP" => AnsiColor::Magenta.on_default(),
+        "HTTP" | "TLS" | "QUIC" => AnsiColor::Green.on_default(),
         _ => Style::new(),
     });
     let muted = out.style(MUTED);
@@ -151,35 +152,12 @@ pub(crate) fn summary(summary: &Summary) -> io::Result<()> {
     )
 }
 
+/// Text from the network, without anything that could act on the terminal.
+pub(crate) fn escaped(text: &str) -> String {
+    let spec = const { &FieldSpec::new("", "", FieldKind::Text) };
+    display_value(spec, FieldValue::Str(text))
+}
+
 fn address(address: Option<Address>) -> String {
     address.map_or_else(|| "-".to_owned(), |a| a.to_string())
-}
-
-/// Seconds since `start`; negative if the packet is older.
-fn elapsed(start: Timestamp, now: Timestamp, precision: TimestampPrecision) -> String {
-    let nanos = |t: Timestamp| i128::from(t.secs) * 1_000_000_000 + i128::from(t.nanos);
-    let delta = nanos(now) - nanos(start);
-    let sign = if delta < 0 { "-" } else { "" };
-    let delta = delta.unsigned_abs();
-    let (secs, fraction) = (delta / 1_000_000_000, delta % 1_000_000_000);
-    let mut text = String::new();
-    let _ = match precision {
-        TimestampPrecision::Micros => write!(text, "{sign}{secs}.{:06}", fraction / 1_000),
-        TimestampPrecision::Nanos => write!(text, "{sign}{secs}.{fraction:09}"),
-    };
-    text
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn elapsed_time_can_be_negative() {
-        let at = |secs, nanos| Timestamp { secs, nanos };
-        let micros = TimestampPrecision::Micros;
-        assert_eq!(elapsed(at(10, 0), at(11, 3_421_000), micros), "1.003421");
-        assert_eq!(elapsed(at(10, 0), at(9, 500_000_000), micros), "-0.500000");
-        assert_eq!(elapsed(at(1, 5), at(1, 6), TimestampPrecision::Nanos), "0.000000001");
-    }
 }

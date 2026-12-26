@@ -1,13 +1,14 @@
-//! UDP (RFC 768).
+//! UDP (RFC 768), over IPv4 and IPv6 (RFC 8200 section 8.1).
 
 use crate::checksum::{self, ChecksumStatus};
 use octetry_core::{
     Base, ByteRange, DiagnosticKind, DissectionContext, Dissector, FieldKind, FieldSpec,
-    FieldValue, Input, LayerView, Next, ProtocolId, ProtocolSpec, Route, Stop,
+    FieldValue, Input, LayerView, Next, ProtocolId, ProtocolSpec, PseudoHeader, Route, Stop,
 };
 use std::fmt;
 
 const HEADER_LEN: u32 = 8;
+const IP_PROTOCOL: u8 = 17;
 
 /// Source port.
 pub static SOURCE_PORT: FieldSpec =
@@ -46,6 +47,7 @@ impl Dissector for Udp {
         mut input: Input<'a>,
         cx: &mut DissectionContext<'_>,
     ) -> Result<Next<'a>, Stop> {
+        let datagram = input;
         let available = input.wire_len();
         let src = cx.u16(&mut input, &SOURCE_PORT)?;
         let dst = cx.u16(&mut input, &DESTINATION_PORT)?;
@@ -55,11 +57,26 @@ impl Dissector for Udp {
 
         let (raw, range) = cx.array(&mut input, &CHECKSUM)?;
         let found = u16::from_be_bytes(raw);
-        let status =
-            if found == 0 { ChecksumStatus::NotPresent } else { ChecksumStatus::Unverified };
+        let status = if found != 0 {
+            // The checksum covers the length announced by UDP, not that of the packet.
+            let sum = checksum::transport_sum(datagram, IP_PROTOCOL, declared);
+            checksum::judge_transport(cx, (found, range), sum.filter(|_| declared >= HEADER_LEN))
+        } else {
+            if matches!(datagram.pseudo_header(), Some(PseudoHeader::V6 { .. })) {
+                // RFC 6935 allows it for tunnels only.
+                let text = "no checksum, which IPv6 allows only for tunnels";
+                cx.report(DiagnosticKind::Anomaly(text), range);
+            }
+            ChecksumStatus::NotPresent
+        };
         checksum::emit(cx, &CHECKSUM, &CHECKSUM_STATUS, (found, range), status);
 
-        let invalid = DiagnosticKind::InvalidLength { declared, min: HEADER_LEN, max: available };
+        let invalid = DiagnosticKind::LengthOutOfRange {
+            what: "datagram length",
+            declared,
+            min: HEADER_LEN,
+            max: available,
+        };
         let Some(payload_len) = declared.checked_sub(HEADER_LEN) else {
             return Err(cx.fail(invalid, length_range));
         };

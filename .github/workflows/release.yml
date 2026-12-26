@@ -1,42 +1,56 @@
 name: Release
 
-# Publishes a release when a version that has no tag yet reaches main.
+# Each long-lived branch publishes its own builds:
+#   dev      the "nightly" pre-release, replaced at every push
+#   staging  the "beta" pre-release, replaced at every push
+#   main     release vX.Y.Z, when that version has no tag yet
 on:
   push:
-    branches: [main]
+    branches: [main, staging, dev]
 
 permissions:
   contents: read
 
+# On dev and staging, only the last push matters.
 concurrency:
-  group: release
-  cancel-in-progress: false
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
 
 jobs:
-  version:
+  plan:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.read.outputs.version }}
-      is_new: ${{ steps.read.outputs.is_new }}
+      environment: ${{ steps.read.outputs.environment }}
+      tag: ${{ steps.read.outputs.tag }}
+      name: ${{ steps.read.outputs.name }}
+      publish: ${{ steps.read.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: read
         run: |
           version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
           test -n "$version"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          # A version is released only once it has a dated changelog entry.
-          if ! grep -q "^## $version - " CHANGELOG.md; then
-            echo "is_new=false" >> "$GITHUB_OUTPUT"
-          elif [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
-            echo "is_new=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_new=true" >> "$GITHUB_OUTPUT"
-          fi
+          publish=true
+          case "$GITHUB_REF_NAME" in
+            dev) environment=development tag=nightly name="$version-nightly" ;;
+            staging) environment=staging tag=beta name="$version-beta" ;;
+            main)
+              environment=production tag="v$version" name="$version"
+              # A version is released once, and only with a dated changelog entry.
+              if ! grep -q "^## $version - " CHANGELOG.md ||
+                [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+                publish=false
+              fi
+              ;;
+          esac
+          for output in version environment tag name publish; do
+            echo "$output=${!output}" >> "$GITHUB_OUTPUT"
+          done
 
   build:
-    needs: version
-    if: needs.version.outputs.is_new == 'true'
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
     strategy:
       matrix:
         include:
@@ -48,12 +62,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked -p octetry-cli
       - env:
-          PACKAGE: octetry-${{ needs.version.outputs.version }}-${{ matrix.name }}
+          PACKAGE: octetry-${{ needs.plan.outputs.name }}-${{ matrix.name }}
         run: |
           mkdir "$PACKAGE"
           cp README.md CHANGELOG.md LICENSE-MIT LICENSE-APACHE "$PACKAGE"
@@ -64,29 +78,77 @@ jobs:
             cp target/release/octetry "$PACKAGE"
             tar czf "$PACKAGE.tar.gz" "$PACKAGE"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}
           path: |
             octetry-*.zip
             octetry-*.tar.gz
 
+  desktop:
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-22.04, name: desktop-linux, bundles: "deb,appimage" }
+          - { os: windows-latest, name: desktop-windows, bundles: nsis }
+          - { os: macos-latest, name: desktop-macos, bundles: dmg }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
+      - run: rustup toolchain install stable --profile minimal
+      - run: npm ci
+      - run: npm run tauri build -- --bundles ${{ matrix.bundles }} -- --locked
+      # Installers are not signed: Windows and macOS warn before running them.
+      - run: |
+          mkdir installers
+          find src-tauri/target/release/bundle -maxdepth 2 -type f \
+            \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) \
+            -exec cp {} installers/ \;
+          test -n "$(ls installers)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: apps/desktop/installers/*
+
   publish:
-    needs: [version, build]
+    needs: [plan, build, desktop]
     runs-on: ubuntu-latest
+    environment: ${{ needs.plan.outputs.environment }}
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
       - env:
-          VERSION: ${{ needs.version.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          NAME: ${{ needs.plan.outputs.name }}
+          TAG: ${{ needs.plan.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd dist && sha256sum octetry-* > SHA256SUMS)
-          awk -v v="$VERSION" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > notes.md
-          gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" \
-            --title "octetry $VERSION" --notes-file notes.md
+          (cd dist && sha256sum octetry* > SHA256SUMS)
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            awk -v v="$VERSION" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > notes.md
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" \
+              --title "octetry $NAME" --notes-file notes.md
+          else
+            echo "Automatic build of \`$GITHUB_REF_NAME\` at $GITHUB_SHA. It may be broken: prefer the latest release." > notes.md
+            if gh release view "$TAG" > /dev/null 2>&1; then
+              gh release delete "$TAG" --cleanup-tag --yes
+            fi
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --prerelease \
+              --title "octetry $NAME" --notes-file notes.md
+          fi

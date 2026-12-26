@@ -1,100 +1,198 @@
-# octetry
-
-**Packet analysis you can actually read.**
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-on-dark.png">
+    <img src="assets/logo-on-light.png" width="144" alt="octetry logo: a ring of eight segments, one of them lit">
+  </picture>
+</p>
+<h1 align="center">octetry</h1>
+<p align="center"><strong>Network traffic you can actually read.</strong></p>
 
 Wireshark can tell you almost anything about a packet. Finding it on the screen is the hard part.
-octetry is a new packet analyzer, written in Rust, that starts from the other end: show what
-matters first, say plainly what is wrong, and keep the detail one step away.
+octetry is a desktop packet analyzer, written in Rust, that starts from the other end: say what
+happens in plain words, show what is wrong, and keep the detail one click away.
 
-> **Early days.** Version 0.1 is a command line tool that reads classic pcap files. The graphical
-> interface, filters and live capture are on the [roadmap](ROADMAP.md), not in this release.
+![The octetry window: each packet has a plain sentence, and the selected one is explained on the right](docs/images/packets.png)
 
-```console
-$ octetry read fixtures/malformed.pcap
-   No.          Time  Source             Destination        Protocol  Length  Info
-     1      0.000000  02:00:00:00:00:01  02:00:00:00:00:02  IPv4          74  [malformed IPv4: invalid version 6]
-     4      0.000000  192.168.1.10       1.1.1.1            UDP           74  53122 → 53 [malformed UDP: invalid length 4, expected 8 to 40]
-     8      0.000000  192.168.1.10       93.184.216.34      TCP           66  53123 → 443 SYN
-
-8 packets, 6 malformed, 0 truncated
-```
-
-<sub>Real output, shortened to three of the eight packets.</sub>
+> **Early version.** 0.1 has been run on Windows 11 only. Linux and macOS builds pass their
+> automatic tests, but nobody has used them yet.
+> [What is verified, and what is not](PROGRESS.md).
 
 ## Why octetry
 
-**Problems explained in words.** A bad packet names the protocol, the value found and the values
-expected. A packet cut short by the capture is never mistaken for a broken one.
+**A sentence before the numbers.** "Asks for the address of www.example.com" comes first,
+and the technical summary, `Query A www.example.com`, stays next to it.
 
-**One bad packet does not end the analysis.** Everything decoded before an error is kept, and
-reading goes on with the next packet.
+**Problems explained.** What was found, what was expected, the usual harmless cause, and what to
+check. A packet cut short by the capture is never presented as a broken one.
 
-**Big files, small footprint.** Captures are streamed, never loaded. Listing a 1 GiB synthetic
-capture of 11.5 million packets peaked at 5.3 MiB of memory
-([method and hardware](docs/performance/README.md)).
+**Exchanges put back in order.** Pick a conversation and read what both sides said, even if the
+segments arrived late or twice.
 
-**Safe by construction.** Packet parsers handle hostile input for a living. Every octetry crate
-forbids `unsafe` code, and each parser is tested against hundreds of thousands of random and
-corrupted packets.
+**Large files stay on disk.** Only a small index is kept in memory.
+[Measurements](#performance).
 
-**Nothing to install around it.** One binary. No libpcap, no Npcap, no Wireshark.
+**Built for hostile input.** Every crate that parses packets forbids `unsafe` code and is tested
+against random and corrupted data.
 
-## Try it
+## Get started
 
-You need [Rust](https://rustup.rs) 1.88 or later. From a checkout of this repository:
+Download the file for your system from the
+[releases](https://github.com/Prismo-Studio/octetry/releases). On Windows, it is the one that ends in
+`-setup.exe`. The installers are not signed yet, so Windows and macOS show a warning first; the
+`SHA256SUMS` file lets you check your download.
 
-```sh
-cargo run --release -- read fixtures/sample.pcap
-```
+<details>
+<summary>Build it yourself</summary>
 
-To install the `octetry` command:
-
-```sh
-cargo install --path crates/octetry-cli
-```
-
-It also reads from a pipe, and shows packets as they arrive:
+You need [Rust](https://rustup.rs) 1.89 or later,
+[Node.js](https://nodejs.org) 24, and the
+[Tauri prerequisites](https://tauri.app/start/prerequisites/) of your system.
 
 ```sh
-tcpdump -w - -U | octetry read -
+cd apps/desktop
+npm ci
+npm run tauri build
 ```
 
-Run `octetry read --help` for options and exit codes.
+The installer is written to `apps/desktop/src-tauri/target/release/bundle`.
 
-## What works today
+</details>
 
-| | 0.1 |
+### 1. Explore the example
+
+On the first screen, choose **Explore an example**. It is a small made-up capture: a computer joins a
+network, opens two web sites and meets a few problems. A short tour shows what to look at.
+
+### 2. Bring your own traffic
+
+- **Open a capture**: any `.pcap` or `.pcapng` file, including those saved by Wireshark or tcpdump.
+  Dropping it on the window works too.
+- **Capture live**: pick a network card and watch packets arrive, with incoming and outgoing ones told
+  apart. Windows needs [Npcap](https://npcap.com/#download), the driver that Wireshark also uses. Its
+  license does not let us include it.
+
+No Npcap on Windows? [The system can record a capture by itself](docs/capture.md#without-a-capture-library-on-windows).
+Only capture networks you own or are allowed to observe.
+
+### 3. Read a packet
+
+Click a row. The panel says what the packet does, then lists its parts. Click a field to learn what it
+means and see its exact bytes.
+
+### 4. Follow a conversation
+
+**Conversations** lists who talked to whom. Click one to read the exchange. Without encryption, the
+content is there. With HTTPS, you see which site was visited, not what was said.
+
+![A web page requested and received, both sides shown in order](docs/images/exchange.png)
+
+### 5. Find what is wrong
+
+The triangle at the top counts the packets with a problem and shows only those. In the timeline, red
+bars mark the moments where they happened: click one to go there.
+
+![A damaged packet, with the cause and what to check](docs/images/problem.png)
+
+### 6. Filter
+
+| Type | To keep |
 |---|---|
-| Files | Classic pcap: both byte orders, microseconds and nanoseconds |
-| Protocols | Ethernet II, IPv4, TCP, UDP |
-| Checks | Lengths, versions, IPv4 header checksum, fragments, capture truncation |
-| Interface | Command line, one line per packet |
+| `dns` | one protocol |
+| `192.168.1.10` | everything about an address |
+| `port 443` | a port, in both directions |
+| `"example.com"` | packets that mention a name |
+| `tcp.port == 443 and not ip.src == 10.0.0.0/8` | a precise combination |
 
-**Not there yet:** pcapng (the default format of Wireshark, next on the list), IPv6, VLAN, ICMP,
-DNS, TLS, display filters, reassembly, live capture, and the graphical interface. TCP and UDP
-checksums are shown but not verified, and options are not decoded. If you need any of these today,
-use Wireshark: it is excellent at them.
+A mistake is underlined, with a suggestion. The export button saves what the filter keeps.
+[Full guide](docs/filters.md).
 
-## Use it as a library
+## From the command line
 
-| Crate | Role |
+```console
+$ octetry read fixtures/demo.pcap --filter dns
+   No.          Time  Source             Destination        Protocol  Length  Info
+     8      0.086600  192.168.1.10       1.1.1.1            DNS           75  Query A www.example.com
+     9      0.098400  1.1.1.1            192.168.1.10       DNS           91  Response A www.example.com → 203.0.113.80
+```
+
+<sub>Real output, shortened.</sub>
+
+`cargo install --path crates/octetry-cli` installs it. `octetry show FILE 8` explains a packet,
+`octetry stream FILE 3` prints an exchange, and `octetry read FILE --json` feeds other tools.
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
+  <img src="docs/images/flow-light.svg" alt="A file or a network card gives raw bytes. octetry opens their layers, keeps a small index and puts conversations back in order, then shows plain sentences">
+</picture>
+
+A packet is a set of envelopes, each inside the next. octetry opens them one at a time.
+Here is packet 8 of the example:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/envelopes-dark.svg">
+  <img src="docs/images/envelopes-light.svg" alt="Packet 8 of the example: an Ethernet envelope contains an IP one, which contains a UDP one, which contains a DNS question">
+</picture>
+
+### What a checksum is
+
+A checksum is a small number sent with the data, so that the receiver can notice damage. For the IPv4
+header, the sender adds up the header, two bytes at a time, and sends the opposite of the result.
+
+Here is packet 8 of the example, in hexadecimal:
+
+```text
+4500 003d 1234 4000 4011 [64c8] c0a8 010a 0101 0101
+```
+
+1. Add everything except the checksum, in brackets: `19b36`.
+2. That is too long for two bytes. Add the extra `1` back: `9b36 + 1 = 9b37`.
+3. Take the opposite, which is what is missing to reach `ffff`: `ffff − 9b37 = 64c8`.
+
+`64c8` is what the packet carries: the header is intact. If a single bit had changed on the way, the
+two numbers would differ, and octetry would show both.
+
+One trap: many computers let the network card fill in this number. A capture made before the card shows
+it empty. octetry recognizes this case and does not report it as damage.
+
+## Performance
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/speed-dark.svg">
+  <img src="docs/images/speed-light.svg" width="720" alt="Time until a capture is ready: 0.52 s for 256 MiB, 1.01 s for 512 MiB, 1.82 s for 1 GiB, 3.74 s for 2 GiB">
+</picture>
+
+Once the capture is open, a screen of packets takes about 1.3 ms, whatever the size of the file. The
+2 GiB file raised the memory of the application process to 317 MiB, its web view not included.
+
+Measured with 0.1.0 on one computer (Ryzen 7 9800X3D, Windows 11), with synthetic captures that the
+system already had in its cache. A first read from a slow disk takes longer.
+[Method and more numbers](docs/performance/README.md).
+
+## What it reads
+
+| | |
 |---|---|
-| `octetry-core` | Dissection engine and contracts, without any dependency |
-| `octetry-protocols` | Protocol dissectors |
-| `octetry-capfile` | Streaming capture file reader |
+| Files | pcap and pcapng |
+| Network | Ethernet, VLAN, ARP, IPv4, IPv6, ICMP, ICMPv6 |
+| Transport | TCP, UDP, with reassembly and checksums |
+| Applications | DNS, DHCP, HTTP/1.x, TLS handshakes, QUIC headers |
+| Languages | English, French, Spanish, German, Russian |
 
-Each decoded field knows its type and its exact bytes in the packet. The crates are not published
-yet and their API will change before 1.0. Start with the
-[architecture overview](docs/architecture/overview.md).
+**Not there:** decryption, HTTP/2 and HTTP/3, Wi-Fi frames, name and country of addresses, and the
+hundreds of other protocols that Wireshark knows. If you need them today, use Wireshark: it is
+excellent at them.
 
 ## Get involved
 
-New protocols are a good first contribution: a dissector is one file, and the engine does not
-change. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it. Found a crash or a wrong value? A small
-capture that shows it is the best bug report there is.
+A new protocol is a good first contribution: a dissector is one file, and the engine does not change.
+[CONTRIBUTING.md](CONTRIBUTING.md) walks through it, and the
+[architecture overview](docs/architecture/overview.md) shows where things are. Found a crash or a wrong
+value? A small capture that shows it is the best bug report there is, once private data is removed.
 
-octetry is an independent implementation based on public specifications. It contains no Wireshark
-code and is not affiliated with the Wireshark project.
+octetry is an independent implementation based on public specifications. It contains no Wireshark code
+and is not affiliated with the Wireshark project.
 
 ## License
 

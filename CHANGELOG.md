@@ -5,7 +5,34 @@ break the API.
 
 ## Unreleased
 
-- Streaming reader for classic pcap files, in every byte order and timestamp precision.
-- Dissectors for Ethernet II, IPv4, TCP and UDP, with typed fields and exact byte ranges.
+## 0.1.0 - 2026-12-26
+
+First release. It has been run on Windows 11 only: the Linux and macOS builds are untested, and the
+installers are not signed.
+
+### Desktop application
+
+- Packet list with one plain sentence per packet, timeline, conversations, exchanges put back in
+  order, and an explanation of every field and problem.
+- Display filters with suggestions, export of all packets or of the filtered ones.
+- Live capture, with incoming and outgoing packets told apart. The card that leads to the internet
+  comes first. Verified on Windows only.
+- English, French, Spanish, German and Russian, for the interface and every explanation. Technical
+  field names stay in English. Light and dark themes, and a guided tour of the sample.
+
+### Command line
+
+- `octetry read`, for pcap and pcapng files and standard input, with `--filter` and JSON output.
+- `show`, `conversations`, `stream`, `interfaces` and `capture`.
+- `stream` marks each line of content with `│`, and shows content with control characters in
+  hexadecimal, so that a captured message cannot imitate the output or drive the terminal.
+- Saving to pcapng warns when a packet has a time that the format cannot hold.
+
+### Libraries
+
+- Streaming readers for pcap and pcapng, random access, and writers.
+- Dissectors for Ethernet, VLAN, ARP, IPv4, IPv6, ICMP, ICMPv6, TCP, UDP, DNS, DHCP, HTTP/1.x, TLS
+  handshakes and QUIC headers, with typed fields and exact byte ranges.
 - Located diagnostics that keep partial results and tell truncated packets from malformed ones.
-- `octetry read`, for files and standard input.
+- Checksum verification that recognizes values left to the network card.
+- IP defragmentation, conversations and TCP reassembly within a memory bound.

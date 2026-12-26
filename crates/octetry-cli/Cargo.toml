@@ -15,15 +15,20 @@ bench = false
 anstream.workspace = true
 anstyle.workspace = true
 clap.workspace = true
+octetry-analysis.workspace = true
 octetry-capfile.workspace = true
+octetry-capture.workspace = true
 octetry-core.workspace = true
+octetry-explain.workspace = true
+octetry-filter.workspace = true
 octetry-protocols.workspace = true
+octetry-reassembly.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
 criterion.workspace = true
 octetry-testkit.workspace = true
-serde_json.workspace = true
 
 [[bench]]
 name = "pipeline"

@@ -317,6 +317,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
+name = "libloading"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1832accd5a4ca2795ace4d05d15c4039be15b62d3b950eff99746a990e3cc10"
+dependencies = [
+ "cfg-if",
+ "windows-link 0.2.1",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -332,6 +342,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "octetry-analysis"
+version = "0.1.0"
+dependencies = [
+ "octetry-capfile",
+ "octetry-core",
+ "octetry-protocols",
+ "octetry-reassembly",
+ "octetry-testkit",
+]
+
+[[package]]
 name = "octetry-capfile"
 version = "0.1.0"
 dependencies = [
@@ -343,6 +364,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "octetry-capture"
+version = "0.1.0"
+dependencies = [
+ "libloading",
+ "octetry-core",
+ "thiserror",
+]
+
+[[package]]
 name = "octetry-cli"
 version = "0.1.0"
 dependencies = [
@@ -350,9 +380,14 @@ dependencies = [
  "anstyle",
  "clap",
  "criterion",
+ "octetry-analysis",
  "octetry-capfile",
+ "octetry-capture",
  "octetry-core",
+ "octetry-explain",
+ "octetry-filter",
  "octetry-protocols",
+ "octetry-reassembly",
  "octetry-testkit",
  "serde_json",
  "thiserror",
@@ -363,11 +398,44 @@ name = "octetry-core"
 version = "0.1.0"
 
 [[package]]
+name = "octetry-explain"
+version = "0.1.0"
+dependencies = [
+ "octetry-core",
+ "octetry-protocols",
+ "octetry-testkit",
+ "proptest",
+]
+
+[[package]]
+name = "octetry-filter"
+version = "0.1.0"
+dependencies = [
+ "criterion",
+ "octetry-core",
+ "octetry-protocols",
+ "octetry-testkit",
+ "proptest",
+ "thiserror",
+]
+
+[[package]]
 name = "octetry-protocols"
 version = "0.1.0"
 dependencies = [
  "criterion",
  "octetry-core",
+ "octetry-testkit",
+ "proptest",
+]
+
+[[package]]
+name = "octetry-reassembly"
+version = "0.1.0"
+dependencies = [
+ "criterion",
+ "octetry-core",
+ "octetry-protocols",
  "octetry-testkit",
  "proptest",
 ]

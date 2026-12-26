@@ -5,7 +5,7 @@
 //! failure, so that CI cannot skip the comparison silently.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, reason = "test code")]
 
-use octetry_capfile::PcapReader;
+use octetry_capfile::CaptureReader;
 use octetry_core::{Detail, Dissection, Engine, FieldSpec, FieldValue, ResourceLimits};
 use octetry_protocols::{default_registry, ethernet, ipv4, tcp, udp};
 use serde_json::Value;
@@ -62,7 +62,7 @@ fn compare(fixture: &str) {
     let packets: Vec<Value> = serde_json::from_slice(&output.stdout).unwrap();
 
     let engine = Engine::new(default_registry().unwrap(), ResourceLimits::default());
-    let mut reader = PcapReader::new(File::open(&path).unwrap()).unwrap();
+    let mut reader = CaptureReader::new(File::open(&path).unwrap()).unwrap();
     let mut dissection = Dissection::default();
     let mut count = 0;
     while let Some(packet) = reader.next_packet().unwrap() {
@@ -86,7 +86,9 @@ fn compare(fixture: &str) {
 #[test]
 #[ignore = "requires tshark"]
 fn well_formed_fixtures_match_tshark() {
-    for fixture in ["sample.pcap", "big_endian_nanoseconds.pcap", "fragments.pcap"] {
+    for fixture in
+        ["sample.pcap", "big_endian_nanoseconds.pcap", "fragments.pcap", "big_endian.pcapng"]
+    {
         compare(fixture);
     }
 }

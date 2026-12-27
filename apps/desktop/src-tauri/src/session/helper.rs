@@ -240,7 +240,7 @@ mod tests {
         fn a_capture_is_copied_until_the_input_closes() {
             let script = "echo noise >&2; echo 'octetry: ready' >&2; printf abc; \
                           echo 'octetry: lost 7' >&2; cat > /dev/null; printf def";
-            let (helper, input) = launch(shell(script)).ok().expect("ready");
+            let (helper, input) = launch(shell(script)).expect("ready");
             let lost = AtomicU64::new(0);
             drop(input);
             let mut copy = Vec::new();
@@ -268,7 +268,7 @@ mod tests {
         #[test]
         fn a_sudden_end_is_reported() {
             let (helper, _input) =
-                launch(shell("echo 'octetry: ready' >&2; exit 3")).ok().expect("ready");
+                launch(shell("echo 'octetry: ready' >&2; exit 3")).expect("ready");
             assert!(helper.copy(&mut Vec::new(), |_| {}).is_err());
         }
     }

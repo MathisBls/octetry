@@ -16,6 +16,7 @@ What has been checked, how, and what has not. Last full run: 2026-12-27, on Wind
 | No panic, limits, determinism on random and damaged input | property tests of the parsing crates |
 | Out-of-order, repeated, conflicting and missing segments | `octetry-reassembly/tests` |
 | Application driven through its real window | example, tour, filter, conversations, exchange, problem |
+| Title bar on Windows 11 | moved and resized (right and bottom edges) with a mouse; the buttons, a double click and an open dialog, from a script |
 | Live capture, Windows 11 with Npcap | a traceroute over Ethernet, and local test traffic in the application |
 | Application on Ubuntu | installed from the `.deb`: example opened, packet explained, interfaces listed |
 | Application on macOS, Apple silicon | installed from the `.dmg`: the window opens |

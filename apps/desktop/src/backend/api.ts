@@ -40,6 +40,15 @@ export interface Api {
   npcapPage(): Promise<void>;
   startCapture(name: string, filter: string): Promise<number>;
   stopCapture(): Promise<void>;
+  /** Version of the running application. */
+  version(): Promise<string>;
+  /** A newer version, if there is one. */
+  checkUpdate(): Promise<string | null>;
+  downloadUpdate(): Promise<void>;
+  /** Replaces the application and starts the new one. */
+  installUpdate(): Promise<void>;
+  /** Percentage of the update that is downloaded. */
+  onUpdate(listener: (percent: number) => void): Promise<void>;
   onStatus(listener: (status: Status) => void): Promise<void>;
   onFilter(listener: (status: FilterStatus) => void): Promise<void>;
   onDrop(listener: (event: { over: boolean; path: string | null }) => void): Promise<void>;
@@ -48,7 +57,8 @@ export interface Api {
 const inTauri = "__TAURI_INTERNALS__" in window;
 
 async function tauriApi(): Promise<Api> {
-  const [{ invoke }, { listen }, { getCurrentWebview }, { getCurrentWindow }, dialog] = await Promise.all([
+  const [{ getVersion }, { invoke }, { listen }, { getCurrentWebview }, { getCurrentWindow }, dialog] = await Promise.all([
+    import("@tauri-apps/api/app"),
     import("@tauri-apps/api/core"),
     import("@tauri-apps/api/event"),
     import("@tauri-apps/api/webview"),
@@ -91,6 +101,11 @@ async function tauriApi(): Promise<Api> {
     npcapPage: () => invoke("npcap_page"),
     startCapture: (name, filter) => invoke("start_capture", { name, filter }),
     stopCapture: () => invoke("stop_capture"),
+    version: () => getVersion(),
+    checkUpdate: () => invoke("check_update"),
+    downloadUpdate: () => invoke("download_update"),
+    installUpdate: () => invoke("install_update"),
+    onUpdate: async (listener) => void (await listen<number>("update", (e) => listener(e.payload))),
     onStatus: async (listener) => void (await listen<Status>("status", (e) => listener(e.payload))),
     onFilter: async (listener) => void (await listen<FilterStatus>("filter", (e) => listener(e.payload))),
     onDrop: async (listener) =>

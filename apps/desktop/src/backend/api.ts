@@ -2,7 +2,20 @@ import type {
   Conversation, Detail, FilterStatus, Lang, NetworkInterface, Query, Row, Saved, Status, Stream, Suggestion, Timeline,
 } from "./types";
 
+/** Controls of a window whose title bar is drawn by octetry. */
+export interface Frame {
+  minimize(): Promise<void>;
+  toggleMaximize(): Promise<void>;
+  /** Asks before losing unsaved packets, like every other way to close. */
+  close(): Promise<void>;
+  drag(): Promise<void>;
+  /** Called now, then whenever it may have changed. */
+  onMaximized(listener: (maximized: boolean) => void): Promise<void>;
+}
+
 export interface Api {
+  /** Null where the system draws the title bar. */
+  frame(): Promise<Frame | null>;
   open(path: string): Promise<number>;
   openSample(): Promise<number>;
   pickFile(): Promise<string | null>;
@@ -43,12 +56,25 @@ async function tauriApi(): Promise<Api> {
     import("@tauri-apps/plugin-dialog"),
   ]);
   const filters = [{ name: "Packet capture", extensions: ["pcap", "pcapng", "cap"] }];
+  const window = getCurrentWindow();
+  const frame: Frame = {
+    minimize: () => window.minimize(),
+    toggleMaximize: () => window.toggleMaximize(),
+    close: () => window.close(),
+    drag: () => window.startDragging(),
+    onMaximized: async (listener) => {
+      const update = async () => listener(await window.isMaximized());
+      await window.onResized(() => void update());
+      await update();
+    },
+  };
   return {
+    frame: async () => ((await window.isDecorated()) ? null : frame),
     open: (path) => invoke("open_capture", { path }),
     openSample: () => invoke("open_sample"),
     pickFile: () => dialog.open({ multiple: false, directory: false, filters }),
     onClose: async (allow) =>
-      void (await getCurrentWindow().onCloseRequested(async (event) => {
+      void (await window.onCloseRequested(async (event) => {
         if (!(await allow())) event.preventDefault();
       })),
     save: (filtered) => invoke("save_capture", { filtered }),

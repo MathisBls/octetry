@@ -5,6 +5,14 @@ break the API.
 
 ## Unreleased
 
+## 0.1.2 - 2026-12-27
+
+### Changed
+
+- Windows: octetry draws its own title bar, which follows the theme and the language. Hovering over
+  its maximize button does not offer the snap layouts of Windows 11: use Win+Z or Win+arrows. Linux
+  and macOS keep the title bar of the system.
+
 ## 0.1.1 - 2026-12-27
 
 ### Fixed

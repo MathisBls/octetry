@@ -1,0 +1,8 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "windows": [
+      { "title": "octetry", "width": 1360, "height": 860, "minWidth": 860, "minHeight": 560, "backgroundColor": "#111315", "decorations": false }
+    ]
+  }
+}

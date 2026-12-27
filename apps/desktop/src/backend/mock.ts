@@ -32,7 +32,7 @@ export function mockApi(): Api {
     return session;
   };
   return {
-    open, openSample: open, pickFile: async () => "demonstration.pcapng", save: async () => null, onClose: async () => {},
+    frame: async () => null, open, openSample: open, pickFile: async () => "demonstration.pcapng", save: async () => null, onClose: async () => {},
     rows: async (start, count) => {
       const total = Math.ceil(TOTAL / step);
       return Array.from({ length: Math.max(0, Math.min(count, total - start)) }, (_, i) => row((start + i) * step));

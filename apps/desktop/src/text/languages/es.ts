@@ -67,6 +67,8 @@ export const es: Texts = {
   npcapStep3: "Vuelve aquí y pulsa Buscar de nuevo",
   npcapGet: "Obtener Npcap",
   privacy: "Captura solo redes que sean tuyas o que tengas permiso para observar. Una captura puede contener datos privados.",
+  passwordHint: "Linux puede pedirte la contraseña al iniciar la captura. octetry nunca la ve.",
+  passwordWait: "Esperando tu permiso…",
   unsavedTitle: "Esta captura no está guardada",
   unsavedAsk: "Si continúas, se perderán los paquetes capturados.",
   discard: "Descartarla",

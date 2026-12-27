@@ -67,6 +67,8 @@ export const de: Texts = {
   npcapStep3: "Komm hierher zurück und klicke auf Erneut suchen",
   npcapGet: "Npcap holen",
   privacy: "Schneide nur Netzwerke mit, die dir gehören oder die du beobachten darfst. Ein Mitschnitt kann private Daten enthalten.",
+  passwordHint: "Linux fragt beim Start der Aufzeichnung eventuell nach deinem Passwort. octetry bekommt es nie zu sehen.",
+  passwordWait: "Warten auf deine Erlaubnis…",
   unsavedTitle: "Dieser Mitschnitt ist nicht gespeichert",
   unsavedAsk: "Wenn du fortfährst, gehen die mitgeschnittenen Pakete verloren.",
   discard: "Verwerfen",

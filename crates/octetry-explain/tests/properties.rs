@@ -44,7 +44,7 @@ impl Dissector for Chaos {
             };
             cx.add(spec, stored, range);
         }
-        let route = Route::LinkType(CHAOS_LINK + u16::try_from(input.offset() % 25).unwrap());
+        let route = Route::LinkType(CHAOS_LINK + u16::try_from(input.offset() % 33).unwrap());
         Ok(Next::Guess([route; 2], input))
     }
     fn write_info(&self, _: LayerView<'_>, _: &mut dyn fmt::Write) -> fmt::Result {
@@ -84,12 +84,13 @@ static FIELDS: &[&FieldSpec] = specs!(
     "wg.type" "wg.keepalive" "vxlan.vni" "gre.proto"
     "ftp.line" "smtp.line" "pop.line" "imap.line" "ftp.request.command" "ftp.request.arg" "ftp.response.status" "ftp.response.text" "smtp.request.command" "smtp.request.arg" "smtp.response.status" "smtp.response.text" "pop.request.command" "pop.request.arg" "pop.response.status" "pop.response.text" "imap.request.command" "imap.request.arg" "imap.response.status" "imap.response.text"
     "ssh.message_code" "ssh.protocol"
+    "mqtt.clientid" "mqtt.conack.val" "mqtt.conflag.passwd" "mqtt.msgtype" "mqtt.topic" "rtp.ssrc" "sip.method" "sip.reason" "sip.status_code" "sip.to" "smb2.cmd" "smb2.flags.response" "smb2.message" "smb2.nt_status" "smb2.protocol_id" "snmp.pdu" "snmp.version" "stp.flags.tc" "stp.root.cost" "stp.root.hw" "stp.type" "stun.att.error" "stun.att.ipv4" "stun.att.ipv6" "stun.type.class" "stun.type.method"
 );
 
-const PROTOCOLS: [&str; 25] = [
+const PROTOCOLS: [&str; 33] = [
     "eth", "ip", "ipv6", "arp", "icmp", "icmpv6", "tcp", "udp", "dns", "dhcp", "http", "tls",
     "quic", "ntp", "igmp", "lldp", "ssdp", "wg", "vxlan", "gre", "ftp", "smtp", "pop", "imap",
-    "ssh",
+    "ssh", "stun", "rtp", "sip", "smb2", "mqtt", "snmp", "stp", "llc",
 ];
 
 fn engine(limits: ResourceLimits) -> Engine {
@@ -160,7 +161,7 @@ proptest! {
 
     #[test]
     fn random_bytes(
-        link in prop_oneof![Just(1u16), CHAOS_LINK..CHAOS_LINK + 25],
+        link in prop_oneof![Just(1u16), CHAOS_LINK..CHAOS_LINK + 33],
         data in vec(any::<u8>(), 0..400),
         original_len in any::<u32>(),
     ) {

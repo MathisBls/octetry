@@ -291,3 +291,59 @@ path = "fuzz_targets/fuzz_ssh.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "fuzz_stun"
+path = "fuzz_targets/fuzz_stun.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_rtp"
+path = "fuzz_targets/fuzz_rtp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_sip"
+path = "fuzz_targets/fuzz_sip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_smb"
+path = "fuzz_targets/fuzz_smb.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_mqtt"
+path = "fuzz_targets/fuzz_mqtt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_snmp"
+path = "fuzz_targets/fuzz_snmp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_llc"
+path = "fuzz_targets/fuzz_llc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_stp"
+path = "fuzz_targets/fuzz_stp.rs"
+test = false
+doc = false
+bench = false

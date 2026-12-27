@@ -19,16 +19,24 @@ pub mod igmp;
 pub mod ipv4;
 pub mod ipv6;
 pub mod ipv6_ext;
+pub mod llc;
 pub mod lldp;
 pub mod loopback;
+pub mod mqtt;
 pub mod ntp;
 mod options;
 pub mod quic;
 mod quoted;
 pub mod raw_ip;
+pub mod rtp;
+pub mod sip;
 pub mod sll;
+pub mod smb;
+pub mod snmp;
 pub mod ssdp;
 pub mod ssh;
+pub mod stp;
+pub mod stun;
 mod support;
 pub mod tcp;
 pub mod tls;
@@ -50,6 +58,8 @@ pub fn register_all(builder: &mut RegistryBuilder) -> Result<(), RegistryError> 
         .register(&sll::Sll2, &[Route::LinkType(276)])?
         .register(&vlan::Vlan, &[0x8100, 0x88A8, 0x9100].map(Route::EtherType))?
         .register(&arp::Arp, &[Route::EtherType(0x0806)])?
+        .register(&llc::Llc, &[Route::LengthFrame])?
+        .register(&stp::Stp, &[Route::LlcService(0x42)])?
         .register(&lldp::Lldp, &[Route::EtherType(0x88CC)])?
         .register(
             &ipv4::Ipv4,
@@ -86,10 +96,17 @@ fn register_applications(builder: &mut RegistryBuilder) -> Result<(), RegistryEr
         .register(&commands::smtp::DISSECTOR, &[25, 587, 2525].map(TcpPort))?
         .register(&commands::pop::DISSECTOR, &[TcpPort(110)])?
         .register(&commands::imap::DISSECTOR, &[TcpPort(143)])?
+        .register(&smb::Smb, &[TcpPort(139), TcpPort(445)])?
+        .register(&mqtt::Mqtt, &[TcpPort(1883)])?
         .register(&tls::Tls, &[443, 465, 853, 990, 993, 995, 8443].map(TcpPort))?
         .register(&quic::Quic, &[UdpPort(443)])?
         .register(&ntp::Ntp, &[UdpPort(123)])?
         .register(&ssdp::Ssdp, &[UdpPort(1900)])?
+        .register(&snmp::Snmp, &[UdpPort(161), UdpPort(162)])?
+        .register(&stun::Stun, &[UdpPort(3478)])?
+        .register(&sip::Sip { in_stream: false }, &[UdpPort(5060)])?
+        .register(&sip::Sip { in_stream: true }, &[TcpPort(5060)])?
+        .register(&rtp::Rtp, &[UdpPort(5004)])?
         .register(&vxlan::Vxlan, &[UdpPort(4789)])?
         .register(&wireguard::WireGuard, &[UdpPort(51820)])?;
     Ok(())

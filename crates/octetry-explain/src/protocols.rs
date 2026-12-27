@@ -352,6 +352,86 @@ static PROTOCOLS: &[(&[&str], [&str; 5])] = &[
         ],
     ),
     (
+        &["stun"],
+        [
+            "STUN tells a machine which address it has seen from the Internet. Calls and games use it to connect two players directly.",
+            "STUN indique à une machine l'adresse sous laquelle on la voit depuis Internet. Les appels et les jeux s'en servent pour relier deux personnes directement.",
+            "STUN indica a un equipo con qué dirección se le ve desde Internet. Las llamadas y los juegos lo usan para conectar a dos personas directamente.",
+            "STUN teilt einem Gerät mit, unter welcher Adresse es im Internet sichtbar ist. Anrufe und Spiele verbinden damit zwei Personen direkt.",
+            "STUN сообщает устройству, под каким адресом его видно из интернета. Звонки и игры используют его, чтобы соединить двух людей напрямую.",
+        ],
+    ),
+    (
+        &["rtp"],
+        [
+            "RTP carries sound and video in real time, during a call for example.",
+            "RTP transporte le son et la vidéo en temps réel, par exemple pendant un appel.",
+            "RTP transporta sonido y vídeo en tiempo real, por ejemplo durante una llamada.",
+            "RTP überträgt Ton und Bild in Echtzeit, zum Beispiel bei einem Anruf.",
+            "RTP передаёт звук и видео в реальном времени, например во время звонка.",
+        ],
+    ),
+    (
+        &["sip"],
+        [
+            "SIP sets up phone calls: it rings, answers and hangs up. The sound travels separately.",
+            "SIP gère les appels téléphoniques\u{a0}: il fait sonner, décroche et raccroche. Le son passe à part.",
+            "SIP gestiona las llamadas: hace sonar, descuelga y cuelga. El sonido va aparte.",
+            "SIP steuert Anrufe: klingeln, abheben, auflegen. Der Ton wird getrennt übertragen.",
+            "SIP управляет звонками: вызов, ответ, завершение. Звук передаётся отдельно.",
+        ],
+    ),
+    (
+        &["smb2"],
+        [
+            "SMB shares folders and printers, mostly between Windows machines.",
+            "SMB partage des dossiers et des imprimantes, surtout entre machines Windows.",
+            "SMB comparte carpetas e impresoras, sobre todo entre equipos Windows.",
+            "SMB gibt Ordner und Drucker frei, vor allem zwischen Windows-Rechnern.",
+            "SMB предоставляет общий доступ к папкам и принтерам, в основном между компьютерами с Windows.",
+        ],
+    ),
+    (
+        &["mqtt"],
+        [
+            "MQTT carries small messages between connected objects, such as sensors, and a server that hands them out.",
+            "MQTT transporte de petits messages entre des objets connectés, comme des capteurs, et un serveur qui les distribue.",
+            "MQTT lleva mensajes pequeños entre objetos conectados, como sensores, y un servidor que los reparte.",
+            "MQTT überträgt kleine Nachrichten zwischen vernetzten Geräten, etwa Sensoren, und einem Server, der sie verteilt.",
+            "MQTT передаёт небольшие сообщения между умными устройствами, например датчиками, и сервером, который их раздаёт.",
+        ],
+    ),
+    (
+        &["snmp"],
+        [
+            "SNMP monitors network equipment: traffic, temperature, failures.",
+            "SNMP surveille les équipements du réseau\u{a0}: trafic, température, pannes.",
+            "SNMP supervisa los equipos de red: tráfico, temperatura, averías.",
+            "SNMP überwacht Netzwerkgeräte: Datenverkehr, Temperatur, Ausfälle.",
+            "SNMP следит за сетевым оборудованием: трафик, температура, сбои.",
+        ],
+    ),
+    (
+        &["stp"],
+        [
+            "With STP, switches agree on which links to use, so that no frame turns in circles.",
+            "Avec STP, les switchs se mettent d'accord sur les liaisons à utiliser, pour qu'aucune trame ne tourne en rond.",
+            "Con STP, los switches acuerdan qué enlaces usar, para que ninguna trama dé vueltas sin fin.",
+            "Mit STP einigen sich Switches auf die genutzten Verbindungen, damit kein Frame im Kreis läuft.",
+            "С помощью STP коммутаторы договариваются, какие связи использовать, чтобы кадры не ходили по кругу.",
+        ],
+    ),
+    (
+        &["llc"],
+        [
+            "LLC says which protocol an older kind of Ethernet frame carries.",
+            "LLC indique quel protocole transporte une trame Ethernet d'un ancien type.",
+            "LLC indica qué protocolo lleva una trama Ethernet de un tipo antiguo.",
+            "LLC gibt an, welches Protokoll ein Ethernet-Frame älterer Art enthält.",
+            "LLC указывает, какой протокол несёт кадр Ethernet старого вида.",
+        ],
+    ),
+    (
         &["lldp"],
         [
             "With LLDP, a device tells its name and port to the one at the other end of the cable. It shows where a machine is plugged in.",

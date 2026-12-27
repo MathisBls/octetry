@@ -23,7 +23,8 @@ pub(crate) fn describe(
         "lldp" => lldp(layer, ends.0, lang),
         "ssdp" => ssdp(layer, ends, lang),
         _ => crate::tunnels::describe(name, layer, ends, lang)
-            .or_else(|| crate::servers::describe(name, layer, ends, lang)),
+            .or_else(|| crate::servers::describe(name, layer, ends, lang))
+            .or_else(|| crate::devices::describe(name, layer, ends, lang)),
     }
 }
 

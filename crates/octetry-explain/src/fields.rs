@@ -4,6 +4,7 @@ use crate::{Lang, protocol_help};
 use octetry_core::DissectorRegistry;
 
 mod apps;
+mod devices;
 mod local;
 mod network;
 mod servers;
@@ -40,6 +41,7 @@ fn entries() -> impl Iterator<Item = &'static Entry> {
         .chain(local::ENTRIES)
         .chain(tunnels::ENTRIES)
         .chain(servers::ENTRIES)
+        .chain(devices::ENTRIES)
         .chain(apps::ENTRIES)
 }
 

@@ -6,6 +6,7 @@
 //! The writing rules are in `docs/explanations.md`.
 #![forbid(unsafe_code)]
 
+mod devices;
 mod diagnostics;
 mod fields;
 mod headline;

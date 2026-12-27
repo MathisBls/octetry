@@ -164,7 +164,9 @@ fn ethernet_type_and_length_boundaries() {
         assert_eq!(field(view, &ethernet::LENGTH), Some(FieldValue::Unsigned(1500)));
         assert_eq!(field(view, &ethernet::ETHERTYPE), None);
         assert_eq!(kinds(view), []);
-        assert_eq!(info(view), "IEEE 802.3 length 1500");
+        let mut text = String::new();
+        view.layers().next().unwrap().write_info(&mut text).unwrap();
+        assert_eq!(text, "IEEE 802.3 length 1500");
     });
     for undefined in [1501, 0x05FF] {
         with(&frame(undefined, &payload), 1514, |view| {
@@ -177,9 +179,9 @@ fn ethernet_type_and_length_boundaries() {
         assert_eq!(view.dissection().status(), PacketStatus::Complete);
     });
     // 802.3: padding is excluded and a length beyond the frame is an error.
-    with(&frame(3, &[9; 46]), 60, |view| {
+    with(&frame(5, &[9; 46]), 60, |view| {
         let rest = view.dissection().undissected().unwrap();
-        assert_eq!((rest.range.start(), rest.range.end()), (14, 17));
+        assert_eq!((rest.range.start(), rest.range.end()), (17, 19));
     });
     with(&frame(47, &[9; 46]), 60, |view| {
         assert_eq!(kinds(view), [out_of_range("payload length", 47, 0, 46)]);

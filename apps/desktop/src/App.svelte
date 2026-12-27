@@ -4,6 +4,7 @@
   import Confirm from "./components/Confirm.svelte";
   import Icon from "./components/Icon.svelte";
   import Toast from "./components/Toast.svelte";
+  import UpdateCard from "./components/UpdateCard.svelte";
   import Tooltip from "./components/Tooltip.svelte";
   import CaptureDialog from "./features/capture/CaptureDialog.svelte";
   import Conversations from "./features/conversations/Conversations.svelte";
@@ -107,6 +108,7 @@
     {/if}
     <Tour {store} />
     <Toast {store} />
+    <UpdateCard {store} />
     <Tooltip />
     <Confirm {store} />
     {#if over}<div class="drop">{store.t("dropHere")}</div>{/if}

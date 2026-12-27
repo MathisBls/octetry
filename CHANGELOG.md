@@ -5,6 +5,15 @@ break the API.
 
 ## Unreleased
 
+## 0.1.4 - 2026-12-27
+
+### Added
+
+- When a newer version exists, octetry offers to install it and restart. Nothing is installed
+  without a click, and only files signed by the project are accepted.
+- The welcome screen shows the version. Next to it, a box turns off the look for new versions, which
+  asks GitHub at startup and sends nothing about you or your captures.
+
 ## 0.1.3 - 2026-12-27
 
 ### Changed

@@ -74,6 +74,8 @@ export function mockApi(): Api {
       { name: "lo", label: "Loopback", addresses: ["127.0.0.1"], loopback: true, up: true, internet: false },
     ],
     startCapture: open, stopCapture: async () => {},
+    version: async () => "0.0.0", checkUpdate: async () => (location.hash === "#update" ? "9.9.9" : null),
+    downloadUpdate: () => new Promise((resolve) => setTimeout(resolve, 2000)), installUpdate: async () => {}, onUpdate: async (listener) => listener(40),
     onStatus: async (listener) => void (status = listener), onFilter: async (listener) => void (filter = listener), onDrop: async () => {},
   };
 }

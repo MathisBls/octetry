@@ -17,6 +17,7 @@ use session::{Listener, Session};
 use std::{
     net::{IpAddr, Ipv4Addr, UdpSocket},
     path::{Path, PathBuf},
+    process::ExitCode,
     sync::{Arc, Mutex, PoisonError},
 };
 use tauri::{AppHandle, Emitter, Manager, RunEvent, State, path::BaseDirectory};
@@ -220,7 +221,10 @@ fn stop_capture(state: State<'_, App>) -> Reply<()> {
     Ok(())
 }
 
-fn main() {
+fn main() -> ExitCode {
+    if let Some(code) = session::run_if_asked() {
+        return code;
+    }
     session::sweep();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -252,7 +256,8 @@ fn main() {
         }),
         Err(error) => {
             eprintln!("octetry cannot start: {error}");
-            std::process::exit(1);
+            return ExitCode::FAILURE;
         }
     }
+    ExitCode::SUCCESS
 }

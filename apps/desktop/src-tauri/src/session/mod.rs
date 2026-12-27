@@ -3,6 +3,7 @@
 //!
 //! - `load`: reads the file and fills the index
 //! - `live`: captures an interface into a temporary file, read like any other
+//! - `helper`: captures with administrator rights on Linux
 //! - `index`: what is remembered of each packet
 //! - `view`: rows, one packet in full, traffic over time
 //! - `filter`: narrows the list in the background
@@ -12,6 +13,7 @@
 
 mod conversations;
 mod filter;
+mod helper;
 mod index;
 mod live;
 mod load;
@@ -23,6 +25,7 @@ mod view;
 
 use crate::dto::{AppError, FilterStatus, State, Status};
 use filter::ActiveFilter;
+pub use helper::run_if_asked;
 use index::Data;
 use live::Live;
 use load::LOAD_BATCH;

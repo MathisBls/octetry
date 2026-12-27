@@ -101,5 +101,10 @@ fn assert_translated(texts: &[&str; 5]) {
     for wrong in [" :", " ;", " ?", " !", " »", "« "] {
         assert!(!french.contains(wrong), "ordinary space in {french}");
     }
+    let formal =
+        |word: &str| word.starts_with("vous") || word.starts_with("votre") || word.ends_with("ez");
+    for word in french.split(|c: char| !c.is_alphabetic()) {
+        assert!(!formal(word) || ["chez", "assez"].contains(&word), "use \"tu\": {french}");
+    }
     assert!(russian.contains(|c| ('а'..='я').contains(&c)), "not Russian: {russian}");
 }

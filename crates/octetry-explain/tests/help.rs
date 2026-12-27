@@ -65,6 +65,8 @@ fn missing_help_lists_each_unknown_name_once() {
 fn ports() {
     assert_eq!(port_name(Transport::Tcp, 443), Some("HTTPS"));
     assert_eq!(port_name(Transport::Udp, 443), Some("HTTP/3"));
+    assert_eq!(port_name(Transport::Tcp, 9418), Some("Git"));
+    assert_eq!(port_name(Transport::Udp, 6081), Some("Geneve"));
     assert_eq!(port_name(Transport::Tcp, 53123), None);
 }
 

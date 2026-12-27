@@ -1,0 +1,88 @@
+name: Try the published application
+
+# Installs a release on real systems, opens it, captures local traffic and keeps screenshots.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to try
+        default: nightly
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release download "$TAG" -p '*.deb' -p '*.AppImage' -p '*linux*.tar.gz'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ./*.deb xvfb xdotool imagemagick libpcap0.8 dbus-x11
+          dpkg -L octetry | head -20
+      - run: |
+          tar xzf octetry-*.tar.gz && cli=$(find . -name octetry -type f)
+          $cli interfaces || true
+          (sleep 2; ping -c 4 127.0.0.1) &
+          sudo timeout 20 "$cli" capture lo --capture-filter icmp --count 8
+      - run: |
+          export DISPLAY=:9
+          app=$(dpkg -L octetry | grep '^/usr/bin/')
+          Xvfb :9 -screen 0 1360x860x24 &
+          sleep 2
+          # Waits until the page is drawn, not only the window.
+          ready() {
+            for i in $(seq 120); do
+              n=$(import -window root -format %k info: 2>/dev/null || echo 1)
+              if [ "$n" -gt 50 ]; then echo "$1: drawn after about $SECONDS s"; return; fi
+              sleep 0.5
+            done
+            echo "$1: never drawn"
+          }
+          dbus-run-session "$app" > plain.log 2>&1 &
+          SECONDS=0; ready plain
+          sleep 1; import -window root 1-welcome.png
+          xdotool mousemove 596 615 click 1; sleep 3
+          import -window root 2-example.png
+          xdotool mousemove 700 400 click 1; sleep 2
+          import -window root 3-packet.png
+          pkill -f "$app"; sleep 2
+          sudo setcap cap_net_raw,cap_net_admin=eip "$app"
+          dbus-run-session "$app" > caps.log 2>&1 &
+          SECONDS=0; ready "with capture rights"
+          sleep 1; xdotool mousemove 529 536 click 1; sleep 3
+          import -window root 4-interfaces.png
+          xdotool key Return; sleep 2
+          ping -c 5 -i 0.3 1.1.1.1 || true; curl -s https://example.com > /dev/null; sleep 2
+          import -window root 5-live.png
+          pgrep -fa octetry; cat caps.log
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: linux, path: "*.png" }
+  macos:
+    runs-on: macos-latest
+    steps:
+      - run: gh release download "$TAG" -p '*.dmg' -p '*macos*.tar.gz'
+      - run: |
+          hdiutil attach octetry*.dmg -nobrowse
+          cp -R /Volumes/octetry*/octetry.app /Applications/
+          codesign -dv --verbose=2 /Applications/octetry.app || true
+          # A broken signature makes macOS call the application damaged.
+          codesign --verify --deep --strict -v /Applications/octetry.app
+      - run: |
+          tar xzf octetry-*.tar.gz && cli=$(find . -name octetry -type f)
+          $cli interfaces || true
+          (sleep 2; ping -c 4 127.0.0.1) &
+          sudo perl -e 'alarm 20; exec @ARGV' "$cli" capture lo0 --capture-filter icmp --count 8
+      - run: |
+          open -a /Applications/octetry.app; sleep 12
+          screencapture -x mac-1.png
+          pgrep -fl octetry
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: macos, path: "*.png" }

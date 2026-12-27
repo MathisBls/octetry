@@ -5,6 +5,19 @@ break the API.
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-27
+
+### Fixed
+
+- macOS: the application bundle had an incomplete signature, which could make macOS call it damaged.
+  It is still not signed by a known developer, so a warning remains.
+- Capture dialog: Enter starts the capture instead of closing the dialog.
+- French explanations address the reader as "tu", like the interface.
+
+### Added
+
+- The names of 41 more ports, such as Git, WHOIS, IRC, Docker, Modbus, GTP and BACnet.
+
 ## 0.1.0 - 2026-12-26
 
 First release. It has been used on Windows 11 only: the Linux and macOS builds have passed automatic

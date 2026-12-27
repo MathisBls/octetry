@@ -6,13 +6,17 @@
 //! The writing rules are in `docs/explanations.md`.
 #![forbid(unsafe_code)]
 
+mod devices;
 mod diagnostics;
 mod fields;
 mod headline;
+mod local;
 mod lookup;
 mod ports;
 mod protocols;
+mod servers;
 mod summary;
+mod tunnels;
 
 pub use diagnostics::{diagnostic_help, diagnostic_title};
 pub use fields::{field_help, missing_help};

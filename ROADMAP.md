@@ -15,6 +15,7 @@ What exists, what is left before a stable version, and what could follow. Eviden
 | 8 | Live capture | done |
 | 9 | Desktop application | done; little used on Linux and macOS |
 | 10 | Published alpha | done: 0.1.0 |
+| 11 | Local network, servers, calls, tunnels; program behind each connection | done |
 
 ## Next
 
@@ -24,7 +25,7 @@ What exists, what is left before a stable version, and what could follow. Eviden
 
 ## Ideas, not promises
 
-- The program behind each connection, and the owner or country of an address.
+- The owner or country of an address.
 - Traceroute from the application.
 - Parallel reading of large files.
 - HTTP/2, QUIC Initial decryption, decryption with a key log file.

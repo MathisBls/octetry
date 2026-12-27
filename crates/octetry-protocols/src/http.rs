@@ -100,6 +100,8 @@ pub static HTTP: ProtocolSpec = ProtocolSpec {
     ],
 };
 
+const HEADER_FIELDS: HeaderFields = [&HEADER, &HEADER_NAME, &HEADER_VALUE];
+
 /// Headers that also get a field of their own, for filters.
 static KNOWN_HEADERS: [(&str, &FieldSpec); 6] = [
     ("host", &HOST),
@@ -147,7 +149,7 @@ impl Dissector for Http {
                     Next::Opaque(OpaqueReason::Data, input)
                 });
             }
-            header(cx, line, range);
+            header(cx, HEADER_FIELDS, &KNOWN_HEADERS, (line, range));
         }
         Err(cx.fail(DiagnosticKind::ResourceLimit, input.range()))
     }
@@ -193,7 +195,7 @@ fn trim_cr(line: &[u8]) -> &[u8] {
 }
 
 /// Method, target and version of a request line.
-fn split_request(line: &[u8]) -> Option<(&[u8], &[u8], &[u8])> {
+pub(crate) fn split_request(line: &[u8]) -> Option<(&[u8], &[u8], &[u8])> {
     let (method, rest) = split_at_byte(line, line.iter().position(|b| *b == b' ')?)?;
     let (target, version) = split_at_byte(rest, rest.iter().rposition(|b| *b == b' ')?)?;
     version.starts_with(b"HTTP/1.").then_some((method, target, version))
@@ -206,7 +208,7 @@ fn split_at_byte(bytes: &[u8], index: usize) -> Option<(&[u8], &[u8])> {
 
 /// Consumes one line. Returns it without its end, and the range of what is returned.
 /// The caller emits it, except when its end is missing: the part present is then emitted.
-fn line<'a>(
+pub(crate) fn line<'a>(
     cx: &mut DissectionContext<'_>,
     input: &mut Input<'a>,
     spec: &'static FieldSpec,
@@ -228,7 +230,7 @@ fn line<'a>(
 }
 
 /// Emits part of a line, `skip` bytes after its start.
-fn part(
+pub(crate) fn part(
     cx: &mut DissectionContext<'_>,
     spec: &'static FieldSpec,
     line: ByteRange,
@@ -274,8 +276,17 @@ fn status_line(cx: &mut DissectionContext<'_>, line: &[u8], range: ByteRange) {
     });
 }
 
-fn header(cx: &mut DissectionContext<'_>, line: &[u8], range: ByteRange) {
-    cx.group(&HEADER, StoredValue::Text(range), range, |cx| {
+/// Fields of a header: the whole line, its name and its value.
+pub(crate) type HeaderFields = [&'static FieldSpec; 3];
+
+/// Emits a header line. The headers of `known` also get a field of their own.
+pub(crate) fn header(
+    cx: &mut DissectionContext<'_>,
+    [whole, name_field, value_field]: HeaderFields,
+    known: &[(&str, &'static FieldSpec)],
+    (line, range): (&[u8], ByteRange),
+) {
+    cx.group(whole, StoredValue::Text(range), range, |cx| {
         if line.starts_with(b" ") || line.starts_with(b"\t") {
             return cx.report(DiagnosticKind::Anomaly("folded HTTP header line"), range);
         }
@@ -283,14 +294,14 @@ fn header(cx: &mut DissectionContext<'_>, line: &[u8], range: ByteRange) {
         let Some((name, value)) = split.filter(|(name, _)| !name.is_empty()) else {
             return cx.report(DiagnosticKind::MalformedField, range);
         };
-        part(cx, &HEADER_NAME, range, 0, name);
+        part(cx, name_field, range, 0, name);
         let blanks = value.iter().take_while(|b| matches!(b, b' ' | b'\t')).count();
         let value = value.trim_ascii();
         // An empty value stands right after the colon, blanks or not.
         let skip = name.len() + 1 + if value.is_empty() { 0 } else { blanks };
-        let at = part(cx, &HEADER_VALUE, range, skip, value);
+        let at = part(cx, value_field, range, skip, value);
 
-        let known = KNOWN_HEADERS.iter().find(|(k, _)| name.eq_ignore_ascii_case(k.as_bytes()));
+        let known = known.iter().find(|(k, _)| name.eq_ignore_ascii_case(k.as_bytes()));
         match known {
             Some((_, spec)) if spec.kind == DEC => match decimal(value) {
                 Some(number) => cx.add(spec, StoredValue::Unsigned(number), at),

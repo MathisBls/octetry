@@ -27,6 +27,7 @@
     <p class="summary selectable">{detail.summary}</p>
     <p class="meta">
       {dateTime(detail.epoch, store.lang)}, {store.t("onWire", detail.length)}{#if detail.captured < detail.length}, {store.t("captured", detail.captured)}{/if}
+      {#if detail.program}<br />{store.t("program")}{store.lang === "fr" ? "\u00a0" : ""}: <b>{detail.program}</b>{/if}
     </p>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected={current === "overview"} onclick={() => (store.tab = "overview")}>{store.t("overview")}</button>
@@ -76,6 +77,7 @@
   h2 { font-size: 14px; font-weight: 600; margin: 0; color: var(--soft); }
   .summary { font-size: 18px; line-height: 1.4; margin: 6px 0; font-weight: 550; overflow-wrap: anywhere; text-wrap: pretty; }
   .meta { color: var(--faint); margin: 0 0 8px; font-size: 13px; }
+  .meta b { color: var(--text); font-weight: 550; }
   .tabs { display: flex; gap: 18px; }
   .tabs button { padding: 8px 0; color: var(--soft); border-bottom: 2px solid transparent; font-weight: 550; }
   .tabs button:hover { color: var(--text); }

@@ -40,6 +40,13 @@ This needs polkit, which common desktops include, and its password dialog. With 
 system remembers the password for a few minutes. An AppImage installs no polkit rule: the dialog
 is the generic one, and may ask every time.
 
+## Which program is talking
+
+During a live capture, the application names the program behind each conversation, when the system
+says so while the connection exists. Otherwise it is shown as unknown, never guessed. On Linux and
+macOS, only your own programs are named. The names are not saved in capture files. See
+[ADR 0012](adr/0012-programs.md).
+
 ## Without a capture library, on Windows
 
 Windows 10 and 11 include a capture tool, `pktmon`. In PowerShell, as administrator:

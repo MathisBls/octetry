@@ -207,11 +207,11 @@ fn tcp_flags() {
 
 #[test]
 fn frames_without_a_known_content() {
-    let mut data = ethernet(0x88cc, &[0; 4]);
+    let mut data = ethernet(0x888e, &[0; 4]);
     expect(
         &frame(&data),
-        "02:00:00:00:00:01 sends an Ethernet frame to 02:00:00:00:00:02. Announced content: LLDP.",
-        "02:00:00:00:00:01 envoie une trame Ethernet à 02:00:00:00:00:02. Contenu annoncé : LLDP.",
+        "02:00:00:00:00:01 sends an Ethernet frame to 02:00:00:00:00:02. Announced content: 802.1X.",
+        "02:00:00:00:00:01 envoie une trame Ethernet à 02:00:00:00:00:02. Contenu annoncé : 802.1X.",
     );
     data[..6].fill(0xFF);
     data[12..14].copy_from_slice(&[0x12, 0x34]);
@@ -467,11 +467,11 @@ fn spanish_german_and_russian() {
             ],
         ),
         (
-            ethernet(0x88cc, &[0; 4]),
+            ethernet(0x888e, &[0; 4]),
             [
-                "02:00:00:00:00:01 envía una trama Ethernet a 02:00:00:00:00:02. Contenido anunciado: LLDP.",
-                "02:00:00:00:00:01 sendet einen Ethernet-Frame an 02:00:00:00:00:02. Angekündigter Inhalt: LLDP.",
-                "02:00:00:00:00:01 отправляет кадр Ethernet на 02:00:00:00:00:02. Заявленное содержимое: LLDP.",
+                "02:00:00:00:00:01 envía una trama Ethernet a 02:00:00:00:00:02. Contenido anunciado: 802.1X.",
+                "02:00:00:00:00:01 sendet einen Ethernet-Frame an 02:00:00:00:00:02. Angekündigter Inhalt: 802.1X.",
+                "02:00:00:00:00:01 отправляет кадр Ethernet на 02:00:00:00:00:02. Заявленное содержимое: 802.1X.",
             ],
         ),
         (

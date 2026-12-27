@@ -152,6 +152,7 @@ pub fn detail(
         problems: problems.collect(),
         hex,
         conversation,
+        program: None,
     }
 }
 

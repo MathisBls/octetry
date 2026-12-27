@@ -19,3 +19,20 @@
 | [HTTP/1.x](http.md) | RFC 9110, 9112 | `octetry-protocols/tests/applications*.rs` |
 | [TLS](tls.md) | RFC 5246, 8446 | `octetry-protocols/tests/applications*.rs` |
 | [QUIC](quic.md) | RFC 8999, 9000, 9369 | `octetry-protocols/tests/applications*.rs` |
+| [NTP](ntp.md) | RFC 5905 | `octetry-protocols/tests/local.rs` |
+| [IGMP](igmp.md) | RFC 1112, 2236, 3376 | `octetry-protocols/tests/local.rs` |
+| [LLDP](lldp.md) | IEEE 802.1AB | `octetry-protocols/tests/local.rs` |
+| [SSDP](ssdp.md) | UPnP Device Architecture 2.0 | `octetry-protocols/tests/local.rs` |
+| [WireGuard](wireguard.md) | wireguard.com/protocol | `octetry-protocols/tests/tunnels.rs` |
+| [VXLAN](vxlan.md) | RFC 7348 | `octetry-protocols/tests/tunnels.rs` |
+| [GRE](gre.md) | RFC 2784, 2890, 2637 | `octetry-protocols/tests/tunnels.rs` |
+| [FTP, SMTP, POP3, IMAP](commands.md) | RFC 959, 5321, 1939, 9051 | `octetry-protocols/tests/servers.rs` |
+| [SSH](ssh.md) | RFC 4253 | `octetry-protocols/tests/servers.rs` |
+| [STUN](stun.md) | RFC 8489, 8656 (TURN), 8445 (ICE) | `octetry-protocols/tests/devices.rs` |
+| [RTP](rtp.md) | RFC 3550, 3551 | `octetry-protocols/tests/devices.rs` |
+| [SIP](sip.md) | RFC 3261 | `octetry-protocols/tests/devices.rs` |
+| [SMB](smb.md) | MS-SMB2 | `octetry-protocols/tests/devices.rs` |
+| [MQTT](mqtt.md) | MQTT 3.1.1 and 5.0 (OASIS) | `octetry-protocols/tests/devices.rs` |
+| [SNMP](snmp.md) | RFC 1157, 3416, 3412; encoding of ITU-T X.690 | `octetry-protocols/tests/devices.rs` |
+| [LLC](llc.md) | IEEE 802.2, RFC 1042 (SNAP) | `octetry-protocols/tests/devices.rs` |
+| [Spanning tree](stp.md) | IEEE 802.1D | `octetry-protocols/tests/devices.rs` |

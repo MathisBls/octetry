@@ -175,9 +175,13 @@ system already had in its cache. A first read from a slow disk takes longer.
 | | |
 |---|---|
 | Files | pcap and pcapng |
-| Network | Ethernet, VLAN, ARP, IPv4, IPv6, ICMP, ICMPv6 |
+| Network | Ethernet, VLAN, ARP, IPv4, IPv6, ICMP, ICMPv6, IGMP, LLDP, spanning tree |
 | Transport | TCP, UDP, with reassembly and checksums |
-| Applications | DNS, DHCP, HTTP/1.x, TLS handshakes, QUIC headers |
+| Web and names | DNS, DHCP, HTTP/1.x, TLS handshakes, QUIC headers, NTP, SSDP |
+| Servers | SSH, FTP, SMTP, POP3, IMAP, SMB headers, SNMP, MQTT |
+| Calls and games | STUN, SIP, RTP |
+| Tunnels | WireGuard, VXLAN, GRE |
+| Live capture | The program behind each conversation, when the system tells |
 | Languages | English, French, Spanish, German, Russian |
 
 **Not there:** decryption, HTTP/2 and HTTP/3, Wi-Fi frames, name and country of addresses, and the

@@ -1,0 +1,65 @@
+name: Fuzz
+
+# CI gives each target 30 seconds. Once a week, each one gets an hour.
+on:
+  schedule:
+    - cron: "17 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds for each target
+        default: "3600"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  targets:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+      - id: list
+        run: |
+          cd fuzz/fuzz_targets
+          echo "list=$(printf '%s\n' *.rs | sed 's/\.rs$//' | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
+  fuzz:
+    needs: targets
+    strategy:
+      fail-fast: false
+      # Leaves room for the CI of pull requests.
+      max-parallel: 8
+      matrix:
+        target: ${{ fromJSON(needs.targets.outputs.list) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo install cargo-fuzz --locked
+      # What earlier weeks have found is where this one starts.
+      - uses: actions/cache@v6
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: corpus-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: corpus-${{ matrix.target }}-
+      # libFuzzer prints the input that causes a crash, and these logs are public. SECURITY.md
+      # keeps crashes private: only the statistics are shown.
+      - env:
+          EACH: ${{ inputs.seconds || '3600' }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          if cargo +nightly fuzz run "$TARGET" -- -max_total_time="$EACH" > "$RUNNER_TEMP/log" 2>&1; then
+            tail -n 2 "$RUNNER_TEMP/log"
+          else
+            echo "::error::$TARGET failed. Run it locally to see why, and follow SECURITY.md."
+            exit 1
+          fi

@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { errorOf } from "../../backend/api";
   import type { Store } from "../../state/store.svelte";
   import type { NetworkInterface } from "../../backend/types";
 
   let { store, close }: { store: Store; close: () => void } = $props();
   let dialog = $state<HTMLDialogElement>();
+  let primary = $state<HTMLButtonElement>();
   let interfaces = $state<NetworkInterface[]>([]);
   let chosen = $state("");
   let filter = $state("");
@@ -26,6 +28,9 @@
       else problem = message;
     }
     busy = false;
+    // Otherwise the dialog gives the focus to "Close", and Enter closes it.
+    await tick();
+    primary?.focus();
   }
 
   async function download() {
@@ -86,9 +91,9 @@
       <button type="button" class="button quiet" onclick={() => dialog?.close()}>{store.t("close")}</button>
       <button type="button" class="button" onclick={refresh} disabled={busy}>{store.t("refresh")}</button>
       {#if missing}
-        <button type="button" class="button primary" onclick={download}>{store.t("npcapGet")}</button>
+        <button bind:this={primary} type="button" class="button primary" onclick={download}>{store.t("npcapGet")}</button>
       {:else}
-        <button class="button primary" disabled={busy || !chosen}>{store.t("start")}</button>
+        <button bind:this={primary} class="button primary" disabled={busy || !chosen}>{store.t("start")}</button>
       {/if}
     </div>
   </form>

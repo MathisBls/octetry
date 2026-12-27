@@ -71,7 +71,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-capfile"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "octetry-core",
  "thiserror",
@@ -79,11 +79,11 @@ dependencies = [
 
 [[package]]
 name = "octetry-core"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "octetry-filter"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "octetry-core",
  "thiserror",
@@ -104,21 +104,21 @@ dependencies = [
 
 [[package]]
 name = "octetry-protocols"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "octetry-core",
 ]
 
 [[package]]
 name = "octetry-reassembly"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "octetry-core",
 ]
 
 [[package]]
 name = "octetry-testkit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "octetry-core",
 ]

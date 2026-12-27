@@ -1,6 +1,6 @@
 # Progress
 
-What has been checked, how, and what has not. Last full run: 2026-12-26, on Windows 11 and in CI.
+What has been checked, how, and what has not. Last full run: 2026-12-27, on Windows 11 and in CI.
 
 ## Verified
 
@@ -17,15 +17,18 @@ What has been checked, how, and what has not. Last full run: 2026-12-26, on Wind
 | Out-of-order, repeated, conflicting and missing segments | `octetry-reassembly/tests` |
 | Application driven through its real window | example, tour, filter, conversations, exchange, problem |
 | Live capture, Windows 11 with Npcap | a traceroute over Ethernet, and local test traffic in the application |
+| Application on Ubuntu | installed from the `.deb`: example opened, packet explained, interfaces listed |
+| Application on macOS, Apple silicon | installed from the `.dmg`: the window opens |
+| Live capture on Ubuntu and macOS | pings on loopback, with the command line |
 | Speed and memory on a 1 GiB file | [docs/performance](docs/performance/README.md) |
 
 ## Not verified
 
 - **Translations**: Spanish, German and Russian have not been reviewed by a native speaker.
-- **Live capture on Linux and macOS**, over Wi-Fi, or without the right to capture.
-- **The application on Linux and macOS**: CI builds and tests it, but nobody has opened its window.
+- **Live capture** over Wi-Fi, or without the right to capture.
+- **Everyday use on Linux and macOS**, and live capture from the application there.
 - **The installer**: built, never installed. It is not signed, so Windows will warn about it.
-- **Long fuzzing campaigns**.
+- **Long fuzzing campaigns**: scheduled every week, none has finished yet.
 - **Minimum Rust version of the application**: declared from its dependencies.
 - **The version bump workflow**: written, never executed.
 
@@ -38,4 +41,4 @@ What has been checked, how, and what has not. Last full run: 2026-12-26, on Wind
 
 ## Next
 
-[The list before a public alpha](ROADMAP.md#before-the-alpha), starting with real use on Linux and macOS.
+[The roadmap](ROADMAP.md#next), starting with real use on Linux and macOS.

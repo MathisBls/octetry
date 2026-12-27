@@ -4,20 +4,20 @@ members = ["crates/*"]
 exclude = ["fuzz", "apps"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
-octetry-core = { path = "crates/octetry-core", version = "0.1.0" }
-octetry-capfile = { path = "crates/octetry-capfile", version = "0.1.0" }
-octetry-protocols = { path = "crates/octetry-protocols", version = "0.1.0" }
-octetry-analysis = { path = "crates/octetry-analysis", version = "0.1.0" }
-octetry-capture = { path = "crates/octetry-capture", version = "0.1.0" }
-octetry-explain = { path = "crates/octetry-explain", version = "0.1.0" }
-octetry-filter = { path = "crates/octetry-filter", version = "0.1.0" }
-octetry-reassembly = { path = "crates/octetry-reassembly", version = "0.1.0" }
+octetry-core = { path = "crates/octetry-core", version = "0.1.1" }
+octetry-capfile = { path = "crates/octetry-capfile", version = "0.1.1" }
+octetry-protocols = { path = "crates/octetry-protocols", version = "0.1.1" }
+octetry-analysis = { path = "crates/octetry-analysis", version = "0.1.1" }
+octetry-capture = { path = "crates/octetry-capture", version = "0.1.1" }
+octetry-explain = { path = "crates/octetry-explain", version = "0.1.1" }
+octetry-filter = { path = "crates/octetry-filter", version = "0.1.1" }
+octetry-reassembly = { path = "crates/octetry-reassembly", version = "0.1.1" }
 octetry-testkit = { path = "crates/octetry-testkit" }
 anstream = "1"
 anstyle = "1"

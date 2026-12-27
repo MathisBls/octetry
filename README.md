@@ -13,8 +13,8 @@ happens in plain words, show what is wrong, and keep the detail one click away.
 
 ![The octetry window: each packet has a plain sentence, and the selected one is explained on the right](docs/images/packets.png)
 
-> **Early version.** 0.1 has been run on Windows 11 only. Linux and macOS builds pass their
-> automatic tests, but nobody has used them yet.
+> **Early version.** octetry is developed and used on Windows 11 only. On Ubuntu and macOS, we have checked
+> that it installs, opens and captures, and little more.
 > [What is verified, and what is not](PROGRESS.md).
 
 ## Why octetry

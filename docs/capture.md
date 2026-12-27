@@ -5,7 +5,8 @@ never needs them. Design: [ADR 0008](adr/0008-live-capture.md).
 
 ## Verification status
 
-Verified on Windows 11 with Npcap, on 2026-12-26. Never tried on Linux or macOS.
+Verified on Windows 11 with Npcap on 2026-12-26, and on Ubuntu and macOS (Apple silicon) in GitHub's
+machines on 2026-12-27.
 
 | Part | Checked |
 |---|---|
@@ -13,9 +14,9 @@ Verified on Windows 11 with Npcap, on 2026-12-26. Never tried on Linux or macOS.
 | Lists, times, lengths, filters, errors, stop, release of memory | Against a fake library, on Windows |
 | Npcap present: loading, listing 14 interfaces, capturing on Ethernet and loopback | For real, on Windows 11 |
 | Wi-Fi, promiscuous mode, missing rights | Not checked |
-| Linux and macOS code | Neither compiled nor run |
+| Linux and macOS: listing interfaces, capturing pings on loopback | For real, with the command line |
 
-The fake library shares its struct declarations with the real code, so on Linux and macOS it cannot
+The fake library shares its struct declarations with the real code: only the real captures above can
 reveal a layout that differs from the installed library.
 
 ## What to install
@@ -27,6 +28,10 @@ reveal a layout that differs from the installed library.
 | macOS | Nothing: libpcap is part of the system | Read access to `/dev/bpf*` |
 
 The free edition of Npcap is limited to five installations. Other platforms report `Unavailable`.
+
+On Linux, `sudo setcap cap_net_raw,cap_net_admin=eip /usr/bin/octetry-desktop` gives the application the
+right to capture. In our test, on a system without a desktop session, the window then took 26 seconds to
+appear instead of 4. The command line does not have this problem.
 
 ## Without a capture library, on Windows
 

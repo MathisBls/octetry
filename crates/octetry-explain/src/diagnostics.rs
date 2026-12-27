@@ -178,7 +178,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
         DiagnosticKind::ContinuesInFragment { needed, available } => say!(
             lang,
             "The packet was split on its way and the rest is in another fragment: {needed} bytes were needed here and this one holds {available}. This is normal for large packets. Look for the next fragments, which have the same source, destination and identification.",
-            "Le paquet a été découpé en route et la suite se trouve dans un autre fragment\u{a0}: il fallait {needed} octets ici et celui-ci en contient {available}. C'est normal pour les gros paquets. Cherchez les fragments suivants, qui ont la même source, la même destination et la même identification.",
+            "Le paquet a été découpé en route et la suite se trouve dans un autre fragment\u{a0}: il fallait {needed} octets ici et celui-ci en contient {available}. C'est normal pour les gros paquets. Cherche les fragments suivants, qui ont la même source, la même destination et la même identification.",
             "El paquete se dividió por el camino y el resto está en otro fragmento: aquí hacían falta {needed} bytes y este contiene {available}. Es normal en los paquetes grandes. Busca los fragmentos siguientes, que tienen el mismo origen, el mismo destino y la misma identificación.",
             "Das Paket wurde unterwegs zerlegt, der Rest steckt in einem anderen Fragment: Hier wurden {needed} Byte gebraucht, dieses enthält {available}. Bei großen Paketen ist das normal. Suche die nächsten Fragmente: Sie haben dieselbe Quelle, dasselbe Ziel und dieselbe Identifikation.",
             "Пакет был разделён в пути, и продолжение находится в другом фрагменте (нужно байт: {needed}, в этом фрагменте: {available}). Для больших пакетов это нормально. Ищи следующие фрагменты: у них те же отправитель, получатель и идентификатор."
@@ -186,7 +186,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
         DiagnosticKind::UnexpectedEnd { needed, available } => say!(
             lang,
             "The packet stops before the end of what it announces: {needed} bytes were needed and {available} remain. Another protocol using the same port or number is a common cause, as is a faulty program. Check that the protocol shown is really the one in use.",
-            "Le paquet s'arrête avant la fin de ce qu'il annonce\u{a0}: il fallait {needed} octets et il en reste {available}. La cause est souvent un autre protocole qui utilise le même port ou le même numéro, ou un programme défectueux. Vérifiez que le protocole affiché est bien celui utilisé.",
+            "Le paquet s'arrête avant la fin de ce qu'il annonce\u{a0}: il fallait {needed} octets et il en reste {available}. La cause est souvent un autre protocole qui utilise le même port ou le même numéro, ou un programme défectueux. Vérifie que le protocole affiché est bien celui utilisé.",
             "El paquete termina antes de lo que anuncia: hacían falta {needed} bytes y quedan {available}. Suele deberse a otro protocolo que usa el mismo puerto o número, o a un programa defectuoso. Comprueba que el protocolo mostrado sea realmente el que se usa.",
             "Das Paket endet früher, als es ankündigt: {needed} Byte wurden gebraucht, {available} sind noch da. Häufig nutzt ein anderes Protokoll denselben Port oder dieselbe Nummer, oder ein Programm ist fehlerhaft. Prüfe, ob das angezeigte Protokoll wirklich das verwendete ist.",
             "Пакет заканчивается раньше, чем в нём объявлено (нужно байт: {needed}, осталось: {available}). Частая причина — другой протокол на том же порту или с тем же номером либо ошибка в программе. Проверь, действительно ли используется показанный протокол."
@@ -197,7 +197,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
         DiagnosticKind::InvalidVersion { found } => say!(
             lang,
             "The version number read is {found}, which is not the one this protocol uses. The data is probably not this protocol, or some bytes were damaged. Check the type announced by the layer above.",
-            "Le numéro de version lu est {found}, ce qui n'est pas celui de ce protocole. Les données ne sont probablement pas de ce protocole, ou des octets ont été altérés. Vérifiez le type annoncé par la couche précédente.",
+            "Le numéro de version lu est {found}, ce qui n'est pas celui de ce protocole. Les données ne sont probablement pas de ce protocole, ou des octets ont été altérés. Vérifie le type annoncé par la couche précédente.",
             "El número de versión leído es {found}, que no es el de este protocolo. Probablemente los datos no son de este protocolo, o algunos bytes se dañaron. Comprueba el tipo que anuncia la capa anterior.",
             "Die gelesene Versionsnummer ist {found}, dieses Protokoll verwendet aber eine andere. Wahrscheinlich gehören die Daten nicht zu diesem Protokoll, oder einige Bytes wurden beschädigt. Prüfe den Typ, den die vorherige Schicht angibt.",
             "Прочитан номер версии {found}, а у этого протокола он другой. Вероятно, данные относятся не к этому протоколу или часть байтов повреждена. Проверь тип, указанный предыдущим уровнем."
@@ -205,7 +205,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
         DiagnosticKind::MalformedField => say!(
             lang,
             "A field holds a value that the specification forbids. Another protocol on the same port, or a program that does not follow the standard, is the usual cause. Compare with other packets of the same exchange to see whether it happens every time.",
-            "Un champ contient une valeur interdite par la spécification. La cause est en général un autre protocole sur le même port, ou un programme qui ne respecte pas la norme. Comparez avec d'autres paquets du même échange pour voir si cela se répète.",
+            "Un champ contient une valeur interdite par la spécification. La cause est en général un autre protocole sur le même port, ou un programme qui ne respecte pas la norme. Compare avec d'autres paquets du même échange pour voir si cela se répète.",
             "Un campo contiene un valor que la especificación prohíbe. La causa suele ser otro protocolo en el mismo puerto o un programa que no sigue el estándar. Compara con otros paquetes del mismo intercambio para ver si ocurre siempre.",
             "Ein Feld enthält einen Wert, den die Spezifikation verbietet. Meist liegt es an einem anderen Protokoll auf demselben Port oder an einem Programm, das sich nicht an den Standard hält. Vergleiche mit anderen Paketen desselben Austauschs, um zu sehen, ob es jedes Mal vorkommt.",
             "Поле содержит значение, запрещённое спецификацией. Обычная причина — другой протокол на том же порту или программа, которая не соблюдает стандарт. Сравни с другими пакетами того же обмена, чтобы понять, повторяется ли это каждый раз."
@@ -213,7 +213,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
         DiagnosticKind::InvalidChecksum { found, computed } => say!(
             lang,
             "The checksum in the packet (0x{found:04x}) differs from the one computed (0x{computed:04x}). Checksums left to the network card (checksum offload) are normally recognized and not reported here, so bytes were probably changed on the way. If it happens often, check the cable, the Wi-Fi or the network card.",
-            "La somme de contrôle du paquet (0x{found:04x}) diffère de celle calculée (0x{computed:04x}). Les sommes de contrôle laissées à la carte réseau (checksum offload) sont normalement reconnues et non signalées ici, donc des octets ont sans doute été modifiés en route. Si cela se répète, vérifiez le câble, le Wi-Fi ou la carte réseau.",
+            "La somme de contrôle du paquet (0x{found:04x}) diffère de celle calculée (0x{computed:04x}). Les sommes de contrôle laissées à la carte réseau (checksum offload) sont normalement reconnues et non signalées ici, donc des octets ont sans doute été modifiés en route. Si cela se répète, vérifie le câble, le Wi-Fi ou la carte réseau.",
             "La suma de comprobación del paquete (0x{found:04x}) no coincide con la calculada (0x{computed:04x}). Las sumas que se dejan a la tarjeta de red (checksum offload) normalmente se reconocen y no se señalan aquí, así que es probable que algunos bytes cambiaran por el camino. Si ocurre a menudo, revisa el cable, el Wi-Fi o la tarjeta de red.",
             "Die Prüfsumme im Paket (0x{found:04x}) weicht von der berechneten (0x{computed:04x}) ab. Prüfsummen, die der Netzwerkkarte überlassen werden (checksum offload), werden normalerweise erkannt und hier nicht gemeldet; wahrscheinlich wurden also unterwegs Bytes verändert. Wenn das oft vorkommt, prüfe das Kabel, das WLAN oder die Netzwerkkarte.",
             "Контрольная сумма в пакете (0x{found:04x}) отличается от вычисленной (0x{computed:04x}). Суммы, расчёт которых оставлен сетевой карте (checksum offload), обычно распознаются и здесь не отмечаются, поэтому байты, вероятно, изменились в пути. Если это повторяется часто, проверь кабель, Wi-Fi или сетевую карту."
@@ -222,7 +222,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
         DiagnosticKind::ResourceLimit => say!(
             lang,
             "octetry stopped here because the packet reached a limit that protects it from excessive work. An unusually complex packet can be enough. The part already shown is reliable; the limits can be raised if you need the rest.",
-            "octetry s'est arrêté ici car le paquet a atteint une limite qui le protège d'un travail excessif. Un paquet inhabituellement complexe peut suffire. La partie déjà affichée est fiable\u{a0}; les limites peuvent être relevées si vous avez besoin de la suite.",
+            "octetry s'est arrêté ici car le paquet a atteint une limite qui le protège d'un travail excessif. Un paquet inhabituellement complexe peut suffire. La partie déjà affichée est fiable\u{a0}; les limites peuvent être relevées si tu as besoin de la suite.",
             "octetry se detuvo aquí porque el paquete alcanzó un límite que lo protege de un trabajo excesivo. Puede bastar con un paquete inusualmente complejo. La parte ya mostrada es fiable; los límites se pueden aumentar si necesitas el resto.",
             "octetry hat hier angehalten, weil das Paket eine Grenze erreicht hat, die vor übermäßigem Aufwand schützt. Dafür kann schon ein ungewöhnlich komplexes Paket genügen. Der bereits angezeigte Teil ist zuverlässig; die Grenzen lassen sich erhöhen, wenn du den Rest brauchst.",
             "octetry остановился здесь: пакет достиг предела, который защищает от чрезмерной работы. Для этого может хватить и необычно сложного пакета. Уже показанная часть достоверна; если нужно остальное, пределы можно увеличить."
@@ -231,7 +231,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
         DiagnosticKind::ContinuesInStream { needed, available } => say!(
             lang,
             "The message is longer than this packet: {needed} bytes were needed here and {available} are present. This is normal, since TCP cuts long messages into several segments. Look at the next packets of the same connection for the rest.",
-            "Le message est plus long que ce paquet\u{a0}: il fallait {needed} octets ici et {available} sont présents. C'est normal, car TCP découpe les longs messages en plusieurs segments. Regardez les paquets suivants de la même connexion pour voir la suite.",
+            "Le message est plus long que ce paquet\u{a0}: il fallait {needed} octets ici et {available} sont présents. C'est normal, car TCP découpe les longs messages en plusieurs segments. Regarde les paquets suivants de la même connexion pour voir la suite.",
             "El mensaje es más largo que este paquete: aquí hacían falta {needed} bytes y hay {available}. Es normal, porque TCP corta los mensajes largos en varios segmentos. Mira los paquetes siguientes de la misma conexión para ver el resto.",
             "Die Nachricht ist länger als dieses Paket: Hier wurden {needed} Byte gebraucht, {available} sind vorhanden. Das ist normal, denn TCP teilt lange Nachrichten in mehrere Segmente auf. Der Rest steht in den nächsten Paketen derselben Verbindung.",
             "Сообщение длиннее этого пакета (нужно байт: {needed}, здесь есть: {available}). Это нормально: TCP делит длинные сообщения на несколько сегментов. Продолжение ищи в следующих пакетах того же соединения."
@@ -241,7 +241,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
             say!(
                 lang,
                 "The packet does not follow the specification: {text}. A program that does not respect the standard, or another protocol in the same place, is the usual cause. Compare with other packets of the same exchange to see whether it happens every time.",
-                "Le paquet ne respecte pas la spécification\u{a0}: {text}. La cause est en général un programme qui ne respecte pas la norme, ou un autre protocole au même endroit. Comparez avec d'autres paquets du même échange pour voir si cela se répète.",
+                "Le paquet ne respecte pas la spécification\u{a0}: {text}. La cause est en général un programme qui ne respecte pas la norme, ou un autre protocole au même endroit. Compare avec d'autres paquets du même échange pour voir si cela se répète.",
                 "El paquete no sigue la especificación: {text}. La causa suele ser un programa que no respeta el estándar u otro protocolo en el mismo lugar. Compara con otros paquetes del mismo intercambio para ver si ocurre siempre.",
                 "Das Paket hält sich nicht an die Spezifikation: {text}. Meist liegt es an einem Programm, das den Standard nicht einhält, oder an einem anderen Protokoll an derselben Stelle. Vergleiche mit anderen Paketen desselben Austauschs, um zu sehen, ob es jedes Mal vorkommt.",
                 "Пакет не соответствует спецификации: {text}. Обычная причина — программа, которая не соблюдает стандарт, или другой протокол на том же месте. Сравни с другими пакетами того же обмена, чтобы понять, повторяется ли это каждый раз."
@@ -263,7 +263,7 @@ pub fn diagnostic_help(kind: &DiagnosticKind, lang: Lang) -> String {
         _ => say!(
             lang,
             "octetry noticed a problem: {kind}. Compare with other packets of the same exchange to see whether it happens every time.",
-            "octetry a remarqué un problème\u{a0}: {kind}. Comparez avec d'autres paquets du même échange pour voir si cela se répète.",
+            "octetry a remarqué un problème\u{a0}: {kind}. Compare avec d'autres paquets du même échange pour voir si cela se répète.",
             "octetry detectó un problema: {kind}. Compara con otros paquetes del mismo intercambio para ver si ocurre siempre.",
             "octetry hat ein Problem bemerkt: {kind}. Vergleiche mit anderen Paketen desselben Austauschs, um zu sehen, ob es jedes Mal vorkommt.",
             "octetry заметил проблему: {kind}. Сравни с другими пакетами того же обмена, чтобы понять, повторяется ли это каждый раз."
@@ -303,7 +303,7 @@ fn invalid_length(what: &str, declared: u32, min: u32, max: u32, lang: Lang) -> 
     };
     let advice = lang.pick([
         "A capture tool that cut the packet without saying so, another protocol on the same port or a faulty program can cause it. Check whether other packets from the same sender have the problem.",
-        "Un outil de capture qui a coupé le paquet sans le signaler, un autre protocole sur le même port ou un programme défectueux peuvent en être la cause. Vérifiez si d'autres paquets du même émetteur ont ce problème.",
+        "Un outil de capture qui a coupé le paquet sans le signaler, un autre protocole sur le même port ou un programme défectueux peuvent en être la cause. Vérifie si d'autres paquets du même émetteur ont ce problème.",
         "Puede deberse a una herramienta de captura que cortó el paquete sin indicarlo, a otro protocolo en el mismo puerto o a un programa defectuoso. Comprueba si otros paquetes del mismo emisor tienen el problema.",
         "Ursache kann ein Aufzeichnungsprogramm sein, das das Paket ohne Hinweis gekürzt hat, ein anderes Protokoll auf demselben Port oder ein fehlerhaftes Programm. Prüfe, ob andere Pakete desselben Absenders das Problem auch haben.",
         "Причиной может быть программа захвата, которая обрезала пакет и не сообщила об этом, другой протокол на том же порту или ошибка в программе. Проверь, есть ли эта проблема у других пакетов того же отправителя.",
@@ -355,7 +355,7 @@ fn unsupported(route: Route, lang: Lang) -> String {
     say!(
         lang,
         "octetry does not decode {what} yet, so what follows is shown as raw bytes. The packet is not at fault. Look up this number in the IANA or tcpdump registries to find out what it carries.",
-        "octetry ne décode pas encore {what}, donc la suite est affichée en octets bruts. Le paquet n'est pas en cause. Cherchez ce numéro dans les registres de l'IANA ou de tcpdump pour savoir ce qu'il transporte.",
+        "octetry ne décode pas encore {what}, donc la suite est affichée en octets bruts. Le paquet n'est pas en cause. Cherche ce numéro dans les registres de l'IANA ou de tcpdump pour savoir ce qu'il transporte.",
         "octetry todavía no decodifica {what}, así que lo que sigue se muestra como bytes sin interpretar. El paquete no tiene ningún fallo. Busca este número en los registros de la IANA o de tcpdump para saber qué transporta.",
         "octetry dekodiert {what} noch nicht, deshalb wird der Rest als rohe Bytes angezeigt. Das Paket ist nicht schuld. Suche diese Nummer in den Verzeichnissen der IANA oder von tcpdump, um herauszufinden, was es transportiert.",
         "octetry пока не разбирает {what}, поэтому дальше показаны необработанные байты. Пакет ни при чём. Найди этот номер в реестрах IANA или tcpdump, чтобы узнать, что он переносит."
@@ -384,7 +384,7 @@ fn anomaly(text: &'static str, lang: Lang) -> String {
         "total length is zero, using the frame length" => say!(
             lang,
             "The IP packet announces a length of zero, so octetry used the size of the frame. This is common on the sending machine: the network card splits large packets and fills the length in after the capture (segmentation offload). Capture on another machine to see the packets as they really travel.",
-            "Le paquet IP annonce une longueur nulle, donc octetry a utilisé la taille de la trame. C'est courant sur la machine émettrice\u{a0}: la carte réseau découpe les gros paquets et remplit la longueur après la capture (segmentation offload). Capturez depuis une autre machine pour voir les paquets tels qu'ils circulent réellement.",
+            "Le paquet IP annonce une longueur nulle, donc octetry a utilisé la taille de la trame. C'est courant sur la machine émettrice\u{a0}: la carte réseau découpe les gros paquets et remplit la longueur après la capture (segmentation offload). Capture depuis une autre machine pour voir les paquets tels qu'ils circulent réellement.",
             "El paquete IP anuncia una longitud de cero, así que octetry usó el tamaño de la trama. Es habitual en el equipo emisor: la tarjeta de red divide los paquetes grandes y rellena la longitud después de la captura (segmentation offload). Captura desde otro equipo para ver los paquetes tal como circulan de verdad.",
             "Das IP-Paket gibt die Länge null an, deshalb hat octetry die Größe des Frames verwendet. Auf dem sendenden Gerät ist das üblich: Die Netzwerkkarte teilt große Pakete auf und trägt die Länge erst nach der Aufzeichnung ein (segmentation offload). Zeichne auf einem anderen Gerät auf, um die Pakete so zu sehen, wie sie wirklich unterwegs sind.",
             "В IP-пакете указана нулевая длина, поэтому octetry взял размер кадра. На отправляющем устройстве это обычное дело: сетевая карта делит большие пакеты и вписывает длину уже после захвата (segmentation offload). Выполни захват на другом устройстве, чтобы увидеть пакеты такими, какими они идут по сети."
@@ -392,7 +392,7 @@ fn anomaly(text: &'static str, lang: Lang) -> String {
         "reserved IPv4 flag is set" | "reserved TCP bits are set" => say!(
             lang,
             "A bit that the standard reserves is set, although it should be 0. Receivers normally ignore it; an experimental extension or faulty equipment can set it. Check whether every packet from this sender has it.",
-            "Un bit réservé par la norme vaut 1 alors qu'il devrait valoir 0. Les destinataires l'ignorent normalement\u{a0}; une extension expérimentale ou un équipement défectueux peut le positionner. Vérifiez si tous les paquets de cet émetteur sont dans ce cas.",
+            "Un bit réservé par la norme vaut 1 alors qu'il devrait valoir 0. Les destinataires l'ignorent normalement\u{a0}; une extension expérimentale ou un équipement défectueux peut le positionner. Vérifie si tous les paquets de cet émetteur sont dans ce cas.",
             "Un bit reservado por el estándar está a 1, aunque debería valer 0. Los receptores normalmente lo ignoran; puede activarlo una extensión experimental o un equipo defectuoso. Comprueba si ocurre en todos los paquetes de este emisor.",
             "Ein vom Standard reserviertes Bit ist gesetzt, obwohl es 0 sein sollte. Empfänger ignorieren es normalerweise; eine experimentelle Erweiterung oder ein fehlerhaftes Gerät kann es setzen. Prüfe, ob das bei allen Paketen dieses Absenders so ist.",
             "Зарезервированный стандартом бит равен 1, хотя должен быть равен 0. Получатели обычно его игнорируют; его может установить экспериментальное расширение или неисправное оборудование. Проверь, так ли это во всех пакетах этого отправителя."
@@ -402,7 +402,7 @@ fn anomaly(text: &'static str, lang: Lang) -> String {
             say!(
                 lang,
                 "octetry noticed something unusual, but could keep reading: {text}. This is often a harmless habit of the program or device that sent the packet. Check whether its other packets show the same thing.",
-                "octetry a remarqué quelque chose d'inhabituel, sans que cela gêne la lecture\u{a0}: «\u{a0}{text}\u{a0}». C'est souvent une particularité sans gravité du programme ou de l'appareil émetteur. Vérifiez si ses autres paquets présentent la même chose.",
+                "octetry a remarqué quelque chose d'inhabituel, sans que cela gêne la lecture\u{a0}: «\u{a0}{text}\u{a0}». C'est souvent une particularité sans gravité du programme ou de l'appareil émetteur. Vérifie si ses autres paquets présentent la même chose.",
                 "octetry notó algo poco habitual, pero pudo seguir leyendo: «{text}». Suele ser una particularidad inofensiva del programa o del dispositivo que envió el paquete. Comprueba si sus otros paquetes muestran lo mismo.",
                 "octetry hat etwas Ungewöhnliches bemerkt, konnte aber weiterlesen: „{text}“. Oft ist das eine harmlose Eigenheit des Programms oder Geräts, das das Paket gesendet hat. Prüfe, ob seine anderen Pakete dasselbe zeigen.",
                 "octetry заметил нечто необычное, но смог продолжить чтение: «{text}». Часто это безобидная особенность программы или устройства, отправившего пакет. Проверь, наблюдается ли то же самое в других его пакетах."

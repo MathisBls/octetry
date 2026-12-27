@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>octetry</vendor>
+  <vendor_url>https://github.com/Prismo-Studio/octetry</vendor_url>
+  <action id="io.github.prismo-studio.octetry.capture">
+    <description>Capture network traffic</description>
+    <description xml:lang="fr">Capturer le trafic réseau</description>
+    <description xml:lang="es">Capturar el tráfico de red</description>
+    <description xml:lang="de">Netzwerkverkehr aufzeichnen</description>
+    <description xml:lang="ru">Запись сетевого трафика</description>
+    <message>octetry needs your password to capture network traffic</message>
+    <message xml:lang="fr">octetry a besoin de ton mot de passe pour capturer le trafic réseau</message>
+    <message xml:lang="es">octetry necesita tu contraseña para capturar el tráfico de red</message>
+    <message xml:lang="de">octetry benötigt dein Passwort, um den Netzwerkverkehr aufzuzeichnen</message>
+    <message xml:lang="ru">octetry нужен твой пароль, чтобы записывать сетевой трафик</message>
+    <icon_name>octetry-desktop</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <!-- Only the recording process, not the application started with other arguments. -->
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/octetry-desktop</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--record</annotate>
+  </action>
+</policyconfig>

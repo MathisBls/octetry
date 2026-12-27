@@ -5,6 +5,13 @@ break the API.
 
 ## Unreleased
 
+## 0.1.3 - 2026-12-27
+
+### Changed
+
+- Linux: the application no longer needs `sudo` or `setcap` to capture. The desktop asks for the
+  password when a capture starts, and only the recording runs with administrator rights.
+
 ## 0.1.2 - 2026-12-27
 
 ### Changed

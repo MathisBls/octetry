@@ -24,14 +24,21 @@ reveal a layout that differs from the installed library.
 | System | Component | Right to capture |
 |---|---|---|
 | Windows | [Npcap](https://npcap.com), installed by the user | Administrator, if Npcap was installed with that restriction |
-| Linux, 64-bit | libpcap 1.x from the distribution | `CAP_NET_RAW`, and `CAP_NET_ADMIN` for promiscuous mode |
+| Linux, 64-bit | libpcap 1.x from the distribution | The application asks for a password, see below. The command line needs `CAP_NET_RAW`, or `sudo` |
 | macOS | Nothing: libpcap is part of the system | Read access to `/dev/bpf*` |
 
 The free edition of Npcap is limited to five installations. Other platforms report `Unavailable`.
 
-On Linux, `sudo setcap cap_net_raw,cap_net_admin=eip /usr/bin/octetry-desktop` gives the application the
-right to capture. In our test, on a system without a desktop session, the window then took 26 seconds to
-appear instead of 4. The command line does not have this problem.
+## Password on Linux
+
+Start the application normally, never with `sudo`. If you may not capture, it runs a second process
+through `pkexec`, and your desktop asks for an administrator password. octetry does not see it. Only
+that process has administrator rights: it has no window, records one interface, and ends with the
+capture. Everything that reads packets keeps your own rights. See [ADR 0010](adr/0010-linux-rights.md).
+
+This needs polkit, which common desktops include, and its password dialog. With the `.deb`, the
+system remembers the password for a few minutes. An AppImage installs no polkit rule: the dialog
+is the generic one, and may ask every time.
 
 ## Without a capture library, on Windows
 

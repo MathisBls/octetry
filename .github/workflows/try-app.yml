@@ -100,3 +100,108 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: macos, path: "*.png" }
+
+  # Builds the same application as version 0.0.1, and lets it replace itself with the release.
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, bundles: "deb,appimage" }
+          - { os: windows-latest, bundles: nsis }
+          - { os: macos-latest, bundles: app }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev xvfb xdotool imagemagick dbus-x11 \
+            polkitd pkexec libfuse2t64
+      - run: |
+          rustup toolchain install stable --profile minimal
+          cd apps/desktop && npm ci
+          npm run tauri build -- --bundles ${{ matrix.bundles }} --config "{\"version\":\"0.0.1\",
+            \"plugins\":{\"updater\":{\"endpoints\":[\"https://github.com/$GH_REPO/releases/download/$TAG/latest.json\"]}}}"
+          mkdir "$RUNNER_TEMP/release" && gh release download "$TAG" -D "$RUNNER_TEMP/release"
+          version=$(jq -r .version "$RUNNER_TEMP/release/latest.json")
+          echo "from 0.0.1 to $version"; echo "WANTED=$version" >> "$GITHUB_ENV"
+      - if: runner.os == 'Linux'
+        run: |
+          export DISPLAY=:9
+          bundles=apps/desktop/src-tauri/target/release/bundle
+          Xvfb :9 -screen 0 1360x860x24 &
+          echo 'polkit.addRule(function(a, s) { return polkit.Result.YES; });' | sudo tee /etc/polkit-1/rules.d/00-try.rules
+          sudo systemctl restart polkit
+          update() {
+            # The session must outlive the first process, or the new one would end with it.
+            dbus-run-session sh -c "'$2' & sleep 300" > "$1.log" 2>&1 &
+            sleep 15; import -window root "$1-1-offered.png"
+            xdotool mousemove 1284 806 click 1
+            for i in $(seq 60); do $3 && break; sleep 1; done
+            sleep 8; import -window root "$1-2-after.png"
+            cat "$1.log"; pgrep -fa octetry
+            $3 || { echo "::error::$1 was not updated"; exit 1; }
+          }
+          installed() { [ "$(dpkg-query -W -f '${Version}' octetry)" = "$WANTED" ]; }
+          sudo apt-get install -y ./$bundles/deb/*.deb
+          update deb /usr/bin/octetry-desktop installed
+          pgrep -x octetry-desktop; pkill -x octetry-desktop; sleep 2
+          cp $bundles/appimage/*.AppImage octetry.AppImage
+          replaced() { cmp -s octetry.AppImage "$RUNNER_TEMP"/release/*.AppImage; }
+          update appimage "$PWD/octetry.AppImage" replaced
+          pgrep -x octetry-desktop
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+          function Shot($name) {
+            $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $image = [Drawing.Bitmap]::new($area.Width, $area.Height)
+            [Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+            $image.Save("$PWD/$name.png")
+          }
+          Start-Process (Get-Item apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe) /S -Wait
+          $exe = "$env:LOCALAPPDATA\octetry\octetry-desktop.exe"
+          "installed: $((Get-Item $exe).VersionInfo.ProductVersion)"
+          Start-Process $exe
+          $name = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, 'Update')
+          foreach ($try in 1..40) {
+            Start-Sleep 1
+            $button = [Windows.Automation.AutomationElement]::RootElement.FindFirst('Descendants', $name)
+            if ($button) { break }
+          }
+          Shot windows-1-offered
+          if (!$button) { throw 'the update was not offered' }
+          $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+          foreach ($try in 1..90) {
+            Start-Sleep 1
+            if ((Test-Path $exe) -and (Get-Item $exe).VersionInfo.ProductVersion -eq $env:WANTED) { break }
+          }
+          Start-Sleep 10; Shot windows-2-after
+          "after: $((Get-Item $exe).VersionInfo.ProductVersion)"
+          if ((Get-Item $exe).VersionInfo.ProductVersion -ne $env:WANTED) { throw 'not updated' }
+          Get-Process octetry-desktop
+      - if: runner.os == 'macOS'
+        run: |
+          brew install cliclick
+          cp -R apps/desktop/src-tauri/target/release/bundle/macos/octetry.app /Applications/
+          version() { defaults read /Applications/octetry.app/Contents/Info CFBundleShortVersionString; }
+          open -a /Applications/octetry.app; sleep 12
+          window='tell application "System Events" to tell process "octetry-desktop"'
+          osascript -e "$window to set position of window 1 to {0, 30}" -e "$window to set size of window 1 to {960, 640}"
+          sleep 1; screencapture -x macos-1-offered.png
+          cliclick c:884,616
+          for i in $(seq 60); do [ "$(version)" = "$WANTED" ] && break; sleep 1; done
+          sleep 8; screencapture -x macos-2-after.png
+          echo "after: $(version)"; [ "$(version)" = "$WANTED" ]
+          codesign --verify --deep --strict -v /Applications/octetry.app
+          pgrep -fl octetry
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "update-${{ runner.os }}", path: "*.png" }

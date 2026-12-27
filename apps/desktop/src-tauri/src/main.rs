@@ -7,6 +7,7 @@ mod dto;
 mod present;
 mod session;
 mod source;
+mod updates;
 
 use dto::{
     AppError, Conversations, FilterStatus, Interface, PacketDetail, Query, Row, Saved, Status,
@@ -228,7 +229,9 @@ fn main() -> ExitCode {
     session::sweep();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(App::default())
+        .manage(updates::Updates::default())
         .invoke_handler(tauri::generate_handler![
             open_capture,
             open_sample,
@@ -246,6 +249,9 @@ fn main() -> ExitCode {
             npcap_page,
             start_capture,
             stop_capture,
+            updates::check_update,
+            updates::download_update,
+            updates::install_update,
         ])
         .build(tauri::generate_context!());
     match app {

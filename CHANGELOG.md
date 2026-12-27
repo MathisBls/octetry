@@ -5,6 +5,11 @@ break the API.
 
 ## Unreleased
 
+### Added
+
+- New protocols, explained like the others: NTP (time), IGMP (multicast groups), LLDP (neighbors of a
+  switch) and SSDP (televisions, routers and speakers).
+
 ## 0.1.4 - 2026-12-27
 
 ### Added

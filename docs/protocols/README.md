@@ -19,3 +19,7 @@
 | [HTTP/1.x](http.md) | RFC 9110, 9112 | `octetry-protocols/tests/applications*.rs` |
 | [TLS](tls.md) | RFC 5246, 8446 | `octetry-protocols/tests/applications*.rs` |
 | [QUIC](quic.md) | RFC 8999, 9000, 9369 | `octetry-protocols/tests/applications*.rs` |
+| [NTP](ntp.md) | RFC 5905 | `octetry-protocols/tests/local.rs` |
+| [IGMP](igmp.md) | RFC 1112, 2236, 3376 | `octetry-protocols/tests/local.rs` |
+| [LLDP](lldp.md) | IEEE 802.1AB | `octetry-protocols/tests/local.rs` |
+| [SSDP](ssdp.md) | UPnP Device Architecture 2.0 | `octetry-protocols/tests/local.rs` |

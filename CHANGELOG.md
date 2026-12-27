@@ -15,6 +15,8 @@ break the API.
 - Calls and games: STUN, on any port, SIP and RTP.
 - Shared files, connected objects and network equipment: SMB 2 and 3 headers, MQTT, SNMP versions 1
   and 2c, and spanning tree messages between switches.
+- During a live capture, the application shows which program is behind each conversation. It says
+  "unknown" when the system does not tell, and never guesses.
 
 ## 0.1.4 - 2026-12-27
 

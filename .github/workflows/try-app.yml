@@ -7,6 +7,9 @@ on:
       tag:
         description: Release to try
         default: nightly
+      systems:
+        description: Systems to use, as a JSON list
+        default: '["ubuntu-latest", "windows-latest", "macos-latest"]'
 
 permissions:
   contents: read
@@ -18,6 +21,7 @@ env:
 
 jobs:
   linux:
+    if: contains(inputs.systems, 'ubuntu')
     runs-on: ubuntu-latest
     steps:
       - run: gh release download "$TAG" -p '*.deb' -p '*.AppImage' -p '*linux*.tar.gz'
@@ -79,6 +83,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with: { name: linux, path: "*.png" }
   macos:
+    if: contains(inputs.systems, 'macos')
     runs-on: macos-latest
     steps:
       - run: gh release download "$TAG" -p '*.dmg' -p '*macos*.tar.gz'
@@ -106,10 +111,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-latest, bundles: "deb,appimage" }
-          - { os: windows-latest, bundles: nsis }
-          - { os: macos-latest, bundles: app }
+        os: ${{ fromJSON(inputs.systems) }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -126,8 +128,11 @@ jobs:
       - run: |
           rustup toolchain install stable --profile minimal
           cd apps/desktop && npm ci
-          npm run tauri build -- --bundles ${{ matrix.bundles }} --config "{\"version\":\"0.0.1\",
-            \"plugins\":{\"updater\":{\"endpoints\":[\"https://github.com/$GH_REPO/releases/download/$TAG/latest.json\"]}}}"
+          case "$RUNNER_OS" in Linux) bundles=deb,appimage ;; Windows) bundles=nsis ;; *) bundles=app ;; esac
+          # In a file: npm on Windows cuts an argument that holds a line break.
+          jq -n --arg url "https://github.com/$GH_REPO/releases/download/$TAG/latest.json" \
+            '{version: "0.0.1", plugins: {updater: {endpoints: [$url]}}}' > old.json
+          npm run tauri build -- --bundles "$bundles" --config old.json
           mkdir "$RUNNER_TEMP/release" && gh release download "$TAG" -D "$RUNNER_TEMP/release"
           version=$(jq -r .version "$RUNNER_TEMP/release/latest.json")
           echo "from 0.0.1 to $version"; echo "WANTED=$version" >> "$GITHUB_ENV"

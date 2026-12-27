@@ -31,7 +31,8 @@ impl Session {
         let Some(first) = data.earliest else {
             return Conversations { items: Vec::new(), total: 0 };
         };
-        let items = kept.into_iter().map(|c| conversation_row(c, first)).collect();
+        let items =
+            kept.into_iter().map(|c| conversation_row(c, first, self.program(c.id.0))).collect();
         Conversations { items, total: all.len() }
     }
 
@@ -140,7 +141,11 @@ fn chunk(
     }
 }
 
-fn conversation_row(conversation: &Conversation, first: Timestamp) -> ConversationRow {
+fn conversation_row(
+    conversation: &Conversation,
+    first: Timestamp,
+    program: Option<String>,
+) -> ConversationRow {
     let client = conversation.initiator;
     let (sent, received) = (conversation.traffic(client), conversation.traffic(client.reverse()));
     let server = conversation.sender(client.reverse());
@@ -169,5 +174,6 @@ fn conversation_row(conversation: &Conversation, first: Timestamp) -> Conversati
         duration: seconds(conversation.first_seen, conversation.last_seen),
         guessed: conversation.transport == Transport::TCP && !conversation.initiator_known,
         state,
+        program,
     }
 }

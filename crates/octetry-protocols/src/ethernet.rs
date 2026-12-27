@@ -2,8 +2,7 @@
 
 use octetry_core::{
     Address, Base, ByteRange, DiagnosticKind, DissectionContext, Dissector, FieldKind, FieldSpec,
-    FieldValue, Input, LayerView, Next, OpaqueReason, ProtocolId, ProtocolSpec, Route, Stop,
-    StoredValue,
+    FieldValue, Input, LayerView, Next, ProtocolId, ProtocolSpec, Route, Stop, StoredValue,
 };
 use std::fmt;
 
@@ -99,7 +98,8 @@ pub(crate) fn type_or_length<'a>(
         let what = "payload length";
         cx.report(DiagnosticKind::LengthOutOfRange { what, declared, min: 0, max }, range);
     }
-    Ok(Next::Opaque(OpaqueReason::Unsupported, input.truncate(declared)))
+    let content = input.truncate(declared);
+    Ok(if declared == 0 { Next::Done } else { Next::Protocol(Route::LengthFrame, content) })
 }
 
 pub(crate) fn write_type_or_length(

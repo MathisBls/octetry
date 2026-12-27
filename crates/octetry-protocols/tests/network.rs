@@ -124,9 +124,11 @@ fn stacked_tags_then_arp_have_exact_values_and_ranges() {
 #[test]
 fn vlan_limits() {
     // Reserved ID, then a tagged 802.3 frame.
-    with(&frame(0x8100, &vlan(0x0FFF, 3, &[1; 46])), |view| {
+    with(&frame(0x8100, &vlan(0x0FFF, 6, &[1; 46])), |view| {
         assert_eq!(kinds(view), [DiagnosticKind::Anomaly("VLAN ID 4095 is reserved")]);
-        assert_eq!(info(view), "VLAN 4095 IEEE 802.3 length 3");
+        let mut text = String::new();
+        view.layers().nth(1).unwrap().write_info(&mut text).unwrap();
+        assert_eq!(text, "VLAN 4095 IEEE 802.3 length 6");
         assert_eq!(view.dissection().undissected().unwrap().range.len(), 3);
     });
     // The layer limit bounds the stack.

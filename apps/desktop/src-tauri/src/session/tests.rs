@@ -245,3 +245,31 @@ fn filters_are_numbered_in_order() {
     assert!(cleared > first && lock(&session.filter).is_none());
     assert!(Session::open(1, &std::env::temp_dir(), Arc::new(Silent)).is_err());
 }
+
+/// Captures the loopback interface for real, and finds this very test behind the connection.
+#[test]
+#[ignore = "needs a capture library and the right to capture"]
+fn a_live_capture_names_the_program() {
+    use std::{
+        io::Write,
+        net::{TcpListener, TcpStream},
+    };
+    let interfaces = octetry_capture::interfaces().unwrap();
+    let loopback = interfaces.into_iter().find(|i| i.flags.loopback).unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let filter = format!("tcp port {}", address.port());
+    let local = vec![address.ip()];
+    let session =
+        Session::capture(1, &loopback.name, "loopback", local, &filter, Arc::new(Silent)).unwrap();
+    let client = TcpStream::connect(address).unwrap();
+    let program = || session.conversations().items.first().and_then(|row| row.program.clone());
+    wait("the program", || {
+        (&client).write_all(b"hello").unwrap();
+        program().is_some()
+    });
+    let expected = std::env::current_exe().unwrap();
+    assert!(expected.to_string_lossy().contains(&program().unwrap()));
+    assert_eq!(session.packet(1, Lang::En).unwrap().program, program());
+    session.discard();
+}

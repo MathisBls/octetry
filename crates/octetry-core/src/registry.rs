@@ -9,6 +9,10 @@ pub enum Route {
     LinkType(u16),
     /// EtherType.
     EtherType(u16),
+    /// Content of an Ethernet frame that announces its length (IEEE 802.3).
+    LengthFrame,
+    /// Service of an LLC header (IEEE 802.2).
+    LlcService(u8),
     /// IP protocol number.
     IpProtocol(u8),
     /// TCP port.

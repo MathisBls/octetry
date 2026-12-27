@@ -3,7 +3,7 @@
 Specifications: RFC 8446, 5246; 6066 (server name); 7301 (ALPN); 8701 (GREASE). Numbers: IANA TLS
 registries.
 
-Ports: TCP 443, 465, 853, 993 and 8443.
+Ports: TCP 443, 465, 853, 990, 993, 995 and 8443.
 
 **Implemented.** Records, handshake types, ClientHello, ServerHello, HelloRetryRequest, alerts. Decoded
 extensions: server name, ALPN, supported groups, supported versions, key share. Others are kept as

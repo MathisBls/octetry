@@ -83,7 +83,9 @@ impl Session {
         let view = self.engine.dissect(packet, Detail::Fields, &mut dissection);
         let mark = self.data().marks.get(position).copied();
         let conversation = mark.map(|mark| mark.conversation).filter(|&id| id != NO_CONVERSATION);
-        Ok(present::detail(&packet, view, first, precision, conversation, lang))
+        let program = conversation.and_then(|id| self.program(id));
+        let detail = present::detail(&packet, view, first, precision, conversation, lang);
+        Ok(PacketDetail { program, ..detail })
     }
 
     /// Row of a packet in the current view, or of the first one after it.

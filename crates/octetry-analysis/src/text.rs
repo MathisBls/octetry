@@ -29,12 +29,32 @@ pub fn display_value(spec: &FieldSpec, value: FieldValue<'_>) -> String {
         }
         FieldValue::Ipv4(ip) => ip.to_string(),
         FieldValue::Ipv6(ip) => ip.to_string(),
-        FieldValue::Timestamp(Timestamp { secs, nanos }) => format!("{secs}.{nanos:09}"),
+        FieldValue::Timestamp(time) => utc(time),
         FieldValue::Bytes(bytes) => hexadecimal(bytes),
         FieldValue::Str(text) => escape_unsafe(text),
         // `FieldValue` can grow: an unknown value is visible instead of silently missing.
         other => format!("{other:?}"),
     }
+}
+
+/// Date and time in the format of RFC 3339, `2026-12-27T14:17:28.767000000Z`.
+fn utc(Timestamp { secs, nanos }: Timestamp) -> String {
+    const DAY: i64 = 86_400;
+    /// Days of 400 years, after which the calendar repeats.
+    const CYCLE: i64 = 146_097;
+    let second = secs.rem_euclid(DAY);
+    // Days since 1 March of year 0, so that a leap day ends its year.
+    let days = secs.div_euclid(DAY) + 719_468;
+    let day = days.rem_euclid(CYCLE);
+    let year = (day - day / 1_460 + day / 36_524 - day / 146_096) / 365;
+    let day = day - (365 * year + year / 4 - year / 100);
+    // Months since March: 153 days every five months.
+    let month = (5 * day + 2) / 153;
+    let day = day - (153 * month + 2) / 5 + 1;
+    let year = year + 400 * days.div_euclid(CYCLE) + i64::from(month >= 10);
+    let month = if month < 10 { month + 3 } else { month - 9 };
+    let (hour, minute, second) = (second / 3_600, second / 60 % 60, second % 60);
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}.{nanos:09}Z")
 }
 
 /// Replaces the characters that could act on the display by an escape such as `\u{202e}`.
@@ -86,6 +106,23 @@ mod tests {
         assert_eq!(elapsed(at(10, 0), at(11, 3_421_000), micros), "1.003421");
         assert_eq!(elapsed(at(10, 0), at(9, 500_000_000), micros), "-0.500000");
         assert_eq!(elapsed(at(1, 5), at(1, 6), TimestampPrecision::Nanos), "0.000000001");
+    }
+
+    #[test]
+    fn dates_follow_the_calendar() {
+        for (secs, expected) in [
+            (0, "1970-01-01T00:00:00.000000005Z"),
+            (-1, "1969-12-31T23:59:59.000000005Z"),
+            (951_782_400, "2000-02-29T00:00:00.000000005Z"),
+            (1_700_000_000, "2023-11-14T22:13:20.000000005Z"),
+            (4_107_542_399, "2100-02-28T23:59:59.000000005Z"),
+            (4_107_542_400, "2100-03-01T00:00:00.000000005Z"),
+        ] {
+            assert_eq!(utc(Timestamp { secs, nanos: 5 }), expected);
+        }
+        // Any other value is absurd, but must not panic.
+        assert!(utc(Timestamp { secs: i64::MIN, nanos: 0 }).starts_with('-'));
+        assert!(utc(Timestamp { secs: i64::MAX - 719_468, nanos: 0 }).ends_with('Z'));
     }
 
     #[test]

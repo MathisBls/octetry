@@ -8,7 +8,7 @@ use crate::lookup::{
     known_address, layers, may_hide_site, name, number, quote, tcp_action, text, udp_size,
     undelivered_reason,
 };
-use crate::{Lang, russian, say};
+use crate::{Lang, local, russian, say};
 use octetry_core::{Address, DissectionView, FieldValue, LayerView};
 
 /// Length aimed at, in characters. Only names taken from the packet are cut to reach it.
@@ -86,7 +86,8 @@ fn describe(
         "http" => http(layer, lang),
         "tls" => tls(layer, lang),
         "quic" => Some(quic(layer, lang)),
-        _ => None,
+        // The headline does not name the addresses, which have their own columns.
+        other => local::describe(other, layer, ("", ""), lang).map(|(text, _)| text),
     }
 }
 

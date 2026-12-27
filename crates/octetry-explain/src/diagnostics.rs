@@ -116,6 +116,14 @@ pub fn diagnostic_title(kind: &DiagnosticKind, lang: Lang) -> String {
                     "тип канала {value}"
                 ),
                 Route::EtherType(value) => format!("EtherType 0x{value:04x}"),
+                Route::LlcService(value) => say!(
+                    lang,
+                    "",
+                    "service LLC 0x{value:02x}",
+                    "servicio LLC 0x{value:02x}",
+                    "LLC-Dienst 0x{value:02x}",
+                    "служба LLC 0x{value:02x}"
+                ),
                 Route::IpProtocol(value) => say!(
                     lang,
                     "",
@@ -331,6 +339,14 @@ fn unsupported(route: Route, lang: Lang) -> String {
                 "EtherType 0x{value:04x}"
             )
         }
+        Route::LlcService(value) => say!(
+            lang,
+            "LLC service 0x{value:02x}",
+            "le service LLC 0x{value:02x}",
+            "el servicio LLC 0x{value:02x}",
+            "den LLC-Dienst 0x{value:02x}",
+            "службу LLC 0x{value:02x}"
+        ),
         Route::IpProtocol(value) => {
             say!(
                 lang,
@@ -532,6 +548,13 @@ const TEXTS: &[[&str; 5]] = &[
         "захваченная длина больше исходной",
     ],
     // Specification errors.
+    [
+        "management address without address family",
+        "adresse d'administration sans famille d'adresses",
+        "dirección de gestión sin familia de direcciones",
+        "Verwaltungsadresse ohne Adressfamilie",
+        "адрес управления без семейства адресов",
+    ],
     [
         "values 1501 to 1535 are neither a length nor an EtherType",
         "les valeurs 1501 à 1535 ne sont ni une longueur ni un EtherType",

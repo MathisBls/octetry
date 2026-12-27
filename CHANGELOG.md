@@ -5,6 +5,8 @@ break the API.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-27
+
 ### Added
 
 - New protocols, explained like the others: NTP (time), IGMP (multicast groups), LLDP (neighbors of a

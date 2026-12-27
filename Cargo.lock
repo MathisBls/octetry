@@ -343,7 +343,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-analysis"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-capfile",
  "octetry-core",
@@ -354,7 +354,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-capfile"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "octetry-core",
@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-capture"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "libloading",
  "octetry-core",
@@ -375,7 +375,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-cli"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "anstream",
  "anstyle",
@@ -396,11 +396,11 @@ dependencies = [
 
 [[package]]
 name = "octetry-core"
-version = "0.1.4"
+version = "0.2.0"
 
 [[package]]
 name = "octetry-explain"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-core",
  "octetry-protocols",
@@ -410,7 +410,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-filter"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "octetry-core",
@@ -422,7 +422,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-protocols"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "octetry-core",
@@ -432,7 +432,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-reassembly"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "octetry-core",
@@ -443,7 +443,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-testkit"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-core",
 ]

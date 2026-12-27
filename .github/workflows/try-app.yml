@@ -23,7 +23,8 @@ jobs:
       - run: gh release download "$TAG" -p '*.deb' -p '*.AppImage' -p '*linux*.tar.gz'
       - run: |
           sudo apt-get update
-          sudo apt-get install -y ./*.deb xvfb xdotool imagemagick libpcap0.8 dbus-x11
+          sudo apt-get install -y ./*.deb xvfb xdotool imagemagick libpcap0.8 dbus-x11 polkitd pkexec
+          sudo apt-get install -y libfuse2t64
           dpkg -L octetry | head -20
       - run: |
           tar xzf octetry-*.tar.gz && cli=$(find . -name octetry -type f)
@@ -52,15 +53,28 @@ jobs:
           xdotool mousemove 700 400 click 1; sleep 2
           import -window root 3-packet.png
           pkill -f "$app"; sleep 2
-          sudo setcap cap_net_raw,cap_net_admin=eip "$app"
-          dbus-run-session "$app" > caps.log 2>&1 &
-          SECONDS=0; ready "with capture rights"
-          sleep 1; xdotool mousemove 529 536 click 1; sleep 3
-          import -window root 4-interfaces.png
-          xdotool key Return; sleep 2
-          ping -c 5 -i 0.3 1.1.1.1 || true; curl -s https://example.com > /dev/null; sleep 2
-          import -window root 5-live.png
-          pgrep -fa octetry; cat caps.log
+          # Nobody can type a password here: first without any right, then with a rule that says yes.
+          capture() {
+            dbus-run-session "$2" > "$1.log" 2>&1 &
+            SECONDS=0; ready "$1"
+            sleep 1; xdotool mousemove 529 536 click 1; sleep 3
+            import -window root "$1-1-interfaces.png"
+            xdotool key Return; sleep 3
+            ping -c 5 -i 0.3 1.1.1.1 || true; curl -s https://example.com > /dev/null; sleep 2
+            import -window root "$1-2-live.png"
+            pgrep -fa octetry; cat "$1.log"
+          }
+          capture refused "$app"
+          pkill -f "$app"; sleep 2
+          echo 'polkit.addRule(function(a, s) { if (/^(io.github.prismo-studio.octetry.capture|org.freedesktop.policykit.exec)$/.test(a.id)) return polkit.Result.YES; });' |
+            sudo tee /etc/polkit-1/rules.d/00-try.rules
+          sudo systemctl restart polkit; pkaction --verbose --action-id io.github.prismo-studio.octetry.capture
+          capture allowed "$app"
+          # The capturing process must not outlive the window.
+          pkill -xf "$app"; sleep 2
+          if pgrep -fa -- --record; then echo "::error::the capture outlived the window"; exit 1; fi
+          chmod +x ./*.AppImage
+          capture appimage "$(ls "$PWD"/*.AppImage)"
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: linux, path: "*.png" }

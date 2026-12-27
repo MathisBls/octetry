@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "linux": {
+      "deb": {
+        "recommends": ["libpcap0.8 | libpcap0.8t64", "pkexec | policykit-1"],
+        "files": {
+          "/usr/share/polkit-1/actions/io.github.prismo-studio.octetry.policy": "linux/octetry.policy"
+        }
+      }
+    }
+  }
+}

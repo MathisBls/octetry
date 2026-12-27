@@ -1,25 +1,25 @@
 # Roadmap
 
-What exists, what is left before a public alpha, and what could follow. Evidence for each claim is in
+What exists, what is left before a stable version, and what could follow. Evidence for each claim is in
 [PROGRESS.md](PROGRESS.md).
 
 | | Milestone | State |
 |---|---|---|
 | 1 | pcap, Ethernet, IPv4, TCP, UDP, command line | done |
 | 2 | pcapng, VLAN, ARP, IPv6, ICMP, IP and TCP options | done |
-| 3 | DNS, DHCP, JSON output, single packet view, field selection | done; comparison with tshark never run |
+| 3 | DNS, DHCP, JSON output, single packet view, field selection | done |
 | 4 | Display filters | done |
 | 5 | Index, random access, pcap and pcapng writing | done |
 | 6 | Conversations, IP defragmentation, TCP streams | done |
 | 7 | HTTP/1.x, TLS handshakes, QUIC headers | done |
-| 8 | Live capture | done on Windows; Linux and macOS untested |
-| 9 | Desktop application | done on Windows; Linux and macOS untested |
-| 10 | Published alpha | not started |
+| 8 | Live capture | done |
+| 9 | Desktop application | done; little used on Linux and macOS |
+| 10 | Published alpha | done: 0.1.0 |
 
-## Before the alpha
+## Next
 
 - Real use on Linux and macOS, live capture included.
-- Long fuzzing campaigns.
+- Results of the weekly fuzzing campaigns.
 - Signed installers.
 
 ## Ideas, not promises

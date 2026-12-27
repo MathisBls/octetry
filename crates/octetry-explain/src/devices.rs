@@ -299,19 +299,19 @@ fn smb(layer: LayerView<'_>, (src, dst): Ends<'_>, lang: Lang) -> Option<Texts> 
             return Some((
                 say!(
                     lang,
-                    "Uses an old version of file sharing",
-                    "Utilise un ancien partage de fichiers",
-                    "Usa una versión antigua de SMB",
-                    "Nutzt eine alte Dateifreigabe",
-                    "Использует старую версию SMB"
+                    "Message in the old SMB 1 format",
+                    "Message au format de l'ancien SMB 1",
+                    "Mensaje en el formato antiguo SMB 1",
+                    "Nachricht im alten Format SMB 1",
+                    "Сообщение в старом формате SMB 1"
                 ),
                 say!(
                     lang,
-                    "{src} talks to {dst} with SMB 1, an old version of Windows file sharing that is no longer considered safe.",
-                    "{src} parle à {dst} en SMB 1, une ancienne version du partage de fichiers Windows qui n'est plus considérée comme sûre.",
-                    "{src} habla con {dst} mediante SMB 1, una versión antigua del uso compartido de Windows que ya no se considera segura.",
-                    "{src} spricht mit {dst} über SMB 1, eine alte Version der Windows-Dateifreigabe, die nicht mehr als sicher gilt.",
-                    "{src} общается с {dst} по SMB 1 — старой версии общего доступа Windows, которая больше не считается безопасной."
+                    "{src} sends {dst} a message of SMB 1, an old version of Windows file sharing. One such message at the start is normal: both sides are looking for a common version. If others follow, the old version is really used, and it is no longer considered safe.",
+                    "{src} envoie à {dst} un message de SMB 1, une ancienne version du partage de fichiers Windows. Un seul message de ce type au début est normal\u{a0}: les deux machines cherchent une version commune. Si d'autres suivent, l'ancienne version est vraiment utilisée, et elle n'est plus considérée comme sûre.",
+                    "{src} envía a {dst} un mensaje de SMB 1, una versión antigua del uso compartido de archivos de Windows. Un solo mensaje así al principio es normal: ambos buscan una versión común. Si siguen otros, se usa de verdad la versión antigua, que ya no se considera segura.",
+                    "{src} sendet {dst} eine Nachricht von SMB 1, einer alten Version der Windows-Dateifreigabe. Eine einzelne am Anfang ist normal: Beide Seiten suchen eine gemeinsame Version. Folgen weitere, wird die alte Version wirklich genutzt, und sie gilt nicht mehr als sicher.",
+                    "{src} отправляет {dst} сообщение SMB 1 — старой версии общего доступа Windows. Одно такое сообщение в начале — это нормально: стороны ищут общую версию. Если за ним идут другие, старая версия действительно используется, а она больше не считается безопасной."
                 ),
             ));
         }

@@ -50,7 +50,7 @@ fn headlines() {
             "Shared files: the exchange continues",
             "Shared files: request refused",
             "Encrypted file sharing",
-            "Uses an old version of file sharing",
+            "Message in the old SMB 1 format",
             "Connects to the message server",
             "Accepts the connection",
             "Refuses the connection",

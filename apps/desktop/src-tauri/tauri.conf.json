@@ -23,5 +23,11 @@
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "resources": { "../../../fixtures/demo.pcap": "sample.pcap" },
     "macOS": { "signingIdentity": "-" }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/Prismo-Studio/octetry/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI5MUI2QUUyRjgxRDc1RUEKUldUcWRSMzQ0bW9iS1NHamhneC9VaEhZRGZJbWJ2RGljcHcwbnNFUE54R1B3OElzMlQybkZtRksK"
+    }
   }
 }

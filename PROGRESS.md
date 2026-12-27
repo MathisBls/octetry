@@ -20,15 +20,17 @@ What has been checked, how, and what has not. Last full run: 2026-12-27, on Wind
 | Live capture, Windows 11 with Npcap | a traceroute over Ethernet, and local test traffic in the application |
 | Application on Ubuntu | installed from the `.deb`: example opened, packet explained, interfaces listed |
 | Application on macOS, Apple silicon | installed from the `.dmg`: the window opens |
+| Live capture from the application on Ubuntu | `.deb` and AppImage, in CI: packets shown, only the recording runs as root, a refusal is explained |
 | Live capture on Ubuntu and macOS | pings on loopback, with the command line |
 | Speed and memory on a 1 GiB file | [docs/performance](docs/performance/README.md) |
 
 ## Not verified
 
 - **Translations**: Spanish, German and Russian have not been reviewed by a native speaker.
-- **Live capture** over Wi-Fi, or without the right to capture.
-- **Everyday use on Linux and macOS**, and live capture from the application there.
-- **The installer**: built, never installed. It is not signed, so Windows will warn about it.
+- **Live capture** over Wi-Fi, or on Windows and macOS without the right to capture.
+- **The password dialog of Linux**: CI authorizes the capture with a rule, nobody types a password.
+- **Everyday use on Linux and macOS**, and live capture from the application on macOS.
+- **The Windows installer** is not signed, so Windows will warn about it.
 - **Long fuzzing campaigns**: scheduled every week, none has finished yet.
 - **Minimum Rust version of the application**: declared from its dependencies.
 - **The version bump workflow**: written, never executed.

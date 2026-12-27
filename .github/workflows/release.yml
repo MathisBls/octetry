@@ -93,7 +93,7 @@ jobs:
         include:
           - { os: ubuntu-22.04, name: desktop-linux, bundles: "deb,appimage" }
           - { os: windows-latest, name: desktop-windows, bundles: nsis }
-          - { os: macos-latest, name: desktop-macos, bundles: dmg }
+          - { os: macos-latest, name: desktop-macos, bundles: "app,dmg" }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -108,12 +108,19 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
       - run: rustup toolchain install stable --profile minimal
       - run: npm ci
-      - run: npm run tauri build -- --bundles ${{ matrix.bundles }} -- --locked
+      # Signs the files that installed applications download to update themselves.
+      - run: |
+          npm run tauri build -- --bundles ${{ matrix.bundles }} \
+            --config '{"bundle":{"createUpdaterArtifacts":true}}' -- --locked
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
       # Installers are not signed: Windows and macOS warn before running them.
       - run: |
           mkdir installers
           find src-tauri/target/release/bundle -maxdepth 2 -type f \
-            \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) \
+            \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \
+               -o -name '*.app.tar.gz' -o -name '*.sig' \) \
             -exec cp {} installers/ \;
           test -n "$(ls installers)"
       - uses: actions/upload-artifact@v7
@@ -139,6 +146,10 @@ jobs:
           TAG: ${{ needs.plan.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Installed applications read the one of the latest release, never of a pre-release.
+          python3 scripts/update_manifest.py dist "$VERSION" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG"
+          rm dist/*.sig
           (cd dist && sha256sum octetry* > SHA256SUMS)
           if [ "$GITHUB_REF_NAME" = main ]; then
             awk -v v="$VERSION" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > notes.md

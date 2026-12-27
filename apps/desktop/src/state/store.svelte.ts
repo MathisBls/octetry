@@ -7,7 +7,7 @@ const MAX_PAGES = 24;
 const BUCKETS = 160;
 /** What to say for each error code of the Rust side. */
 const ERRORS: Record<string, Key> = {
-  open: "errorOpen", format: "errorFormat", save: "errorSave", capture: "errorCapture", temporary: "errorCapture", changed: "errorChanged",
+  open: "errorOpen", format: "errorFormat", save: "errorSave", capture: "errorCapture", temporary: "errorCapture", changed: "errorChanged", update: "errorUpdate",
 };
 
 function remembered<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
@@ -46,6 +46,11 @@ export class Store {
   /** Asked before losing something. */
   question = $state<{ title: string; body: string; accept: string } | null>(null);
   follow = $state(true);
+  appVersion = $state("");
+  /** Whether GitHub is asked for a newer version when the application starts. */
+  autoUpdate = $state(remembered("updates", ["on", "off"], "on") === "on");
+  /** A newer version, and how far its installation is. */
+  update = $state<{ version: string; phase: "offered" | "loading" | "installing"; percent: number } | null>(null);
   /** Changes whenever loaded rows may be stale. */
   version = $state(0);
 
@@ -58,6 +63,7 @@ export class Store {
   #openFirst = false;
   #resolve: ((accepted: boolean) => void) | null = null;
   #session = -1;
+  #downloaded = false;
   /** Filter events below this generation are out of date. */
   #oldest = 0;
 
@@ -67,6 +73,11 @@ export class Store {
     await this.api.onStatus((status) => this.#onStatus(status));
     await this.api.onFilter((status) => this.#onFilter(status));
     await this.api.onClose(() => this.#mayDiscard());
+    await this.api.onUpdate((percent) => {
+      if (this.update) this.update.percent = percent;
+    });
+    this.appVersion = await this.api.version();
+    if (this.autoUpdate) void this.#checkUpdate();
   }
 
   t = (key: Key, n?: number, total?: number) => text(this.lang, key, n, total);
@@ -93,6 +104,32 @@ export class Store {
   setTheme(theme: "dark" | "light") {
     this.theme = theme;
     localStorage.setItem("theme", theme);
+  }
+
+  setAutoUpdate(on: boolean) {
+    this.autoUpdate = on;
+    localStorage.setItem("updates", on ? "on" : "off");
+    if (on && !this.update) void this.#checkUpdate();
+  }
+
+  async installUpdate() {
+    if (this.update?.phase !== "offered") return;
+    try {
+      if (!this.#downloaded) {
+        this.update.phase = "loading";
+        await this.api.downloadUpdate();
+        this.#downloaded = true;
+      }
+      // Asked last: a capture may have started during the download.
+      if (await this.#mayDiscard()) {
+        this.update.phase = "installing";
+        await this.api.installUpdate();
+        return;
+      }
+    } catch (error) {
+      if (errorOf(error).code !== "cancelled") this.fail(error);
+    }
+    this.update.phase = "offered";
   }
 
   async open(path?: string | null) {
@@ -284,6 +321,12 @@ export class Store {
     } catch (error) {
       this.fail(error);
     }
+  }
+
+  /** Without a connection, or if GitHub does not answer, the next start will ask again. */
+  async #checkUpdate() {
+    const version = await this.api.checkUpdate().catch(() => null);
+    if (version) this.update = { version, phase: "offered", percent: 0 };
   }
 
   #mayDiscard(): Promise<boolean> {

@@ -29,10 +29,11 @@ dissectors.
   is cut before the words around it, and quoted if it holds spaces or unusual characters.
 - **One idea per sentence, no jargon left unexplained.** Keep the terms used by professionals
   (checksum offload, ping, reset), since readers will meet them elsewhere.
-- **French**: no-break space (`\u{a0}`) before `: ; ? !` and inside « ». Avoid building `de` followed
-  by an inserted value that could require an elision.
-- **Spanish, German, Russian**: address the reader informally (tú, du, ты), and avoid it when
-  possible. Quotation marks are «x», „x“ and «x», without inner spaces.
+- **French**: address the reader as "tu", like the interface, and avoid it when possible. No-break
+  space (`\u{a0}`) before `: ; ? !` and inside « ». Avoid building `de` followed by an inserted value
+  that could require an elision.
+- **Spanish, German, Russian**: the same, with tú, du and ты. Quotation marks are «x», „x“ and «x»,
+  without inner spaces.
 - **No agreement with an inserted value.** Put a number after a colon, or use `russian(number, one,
   few, many)` for the Russian plural.
 - Text taken from a packet is quoted, limited to 80 characters, and control or invisible formatting

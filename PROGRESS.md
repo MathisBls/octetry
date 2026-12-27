@@ -19,7 +19,7 @@ What has been checked, how, and what has not. Last full run: 2026-12-27, on Wind
 | Title bar on Windows 11 | moved and resized (right and bottom edges) with a mouse; the buttons, a double click and an open dialog, from a script |
 | Live capture, Windows 11 with Npcap | a traceroute over Ethernet, and local test traffic in the application |
 | New protocols of 0.2 on real traffic, Windows 11 | NTP, STUN, SSH, FTP, MQTT, SSDP and SMB: 167 packets, none malformed |
-| Program behind a connection, Windows 11 | real sockets and a real capture on loopback |
+| Program behind a connection | real sockets on Windows, Linux and macOS, in CI; a real capture in the application on Windows 11, where Discord, Steam and Chrome were named |
 | Application on Ubuntu | installed from the `.deb`: example opened, packet explained, interfaces listed |
 | Application on macOS, Apple silicon | installed from the `.dmg`: the window opens |
 | Live capture from the application on Ubuntu | `.deb` and AppImage, in CI: packets shown, only the recording runs as root, a refusal is explained |
@@ -32,6 +32,7 @@ What has been checked, how, and what has not. Last full run: 2026-12-27, on Wind
 - **Live capture** over Wi-Fi, or on Windows and macOS without the right to capture.
 - **Other protocols of 0.2 on real traffic**: IGMP, LLDP, spanning tree, WireGuard, VXLAN, GRE, SMTP, POP3,
   IMAP, SIP, RTP and SNMP were tested on packets built from their specifications only.
+- **The program behind a connection in the application** on Linux and macOS.
 - **The password dialog of Linux**: CI authorizes the capture with a rule, nobody types a password.
 - **Everyday use on Linux and macOS**, and live capture from the application on macOS.
 - **The Windows installer** is not signed, so Windows will warn about it.

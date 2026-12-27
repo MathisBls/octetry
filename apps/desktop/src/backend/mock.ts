@@ -21,18 +21,18 @@ export function mockApi(): Api {
   let session = 0;
   let generation = 0;
   let step = 1;
-  const open = async () => {
+  const open = async (live = false) => {
     session += 1;
     step = 1;
     status({
       session, name: "demonstration.pcapng", state: "ready", error: null, packets: TOTAL, problems: 86_957, truncated: 3,
-      bytes: 1_520_000_000, readBytes: 1, fileBytes: 1, duration: 2740, dropped: null, unsaved: false, directed: true,
+      bytes: 1_520_000_000, readBytes: 1, fileBytes: 1, duration: 2740, dropped: live ? 0 : null, unsaved: false, directed: true,
       protocols: protocols.map((name, i) => ({ name, count: Math.round(TOTAL / (i + 3)) })),
     });
     return session;
   };
   return {
-    frame: async () => null, open, openSample: open, pickFile: async () => "demonstration.pcapng", save: async () => null, onClose: async () => {},
+    frame: async () => null, open: () => open(), openSample: () => open(), pickFile: async () => "demonstration.pcapng", save: async () => null, onClose: async () => {},
     rows: async (start, count) => {
       const total = Math.ceil(TOTAL / step);
       return Array.from({ length: Math.max(0, Math.min(count, total - start)) }, (_, i) => row((start + i) * step));
@@ -74,7 +74,7 @@ export function mockApi(): Api {
       { name: "eth0", label: "Wi-Fi", addresses: ["192.168.1.10"], loopback: false, up: true, internet: true },
       { name: "lo", label: "Loopback", addresses: ["127.0.0.1"], loopback: true, up: true, internet: false },
     ],
-    startCapture: open, stopCapture: async () => {},
+    startCapture: async () => open(true), stopCapture: async () => {},
     version: async () => "0.0.0", checkUpdate: async () => (location.hash === "#update" ? "9.9.9" : null),
     downloadUpdate: () => new Promise((resolve) => setTimeout(resolve, 2000)), installUpdate: async () => {}, onUpdate: async (listener) => listener(40),
     onStatus: async (listener) => void (status = listener), onFilter: async (listener) => void (filter = listener), onDrop: async () => {},

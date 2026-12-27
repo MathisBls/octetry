@@ -23,3 +23,6 @@
 | [IGMP](igmp.md) | RFC 1112, 2236, 3376 | `octetry-protocols/tests/local.rs` |
 | [LLDP](lldp.md) | IEEE 802.1AB | `octetry-protocols/tests/local.rs` |
 | [SSDP](ssdp.md) | UPnP Device Architecture 2.0 | `octetry-protocols/tests/local.rs` |
+| [WireGuard](wireguard.md) | wireguard.com/protocol | `octetry-protocols/tests/tunnels.rs` |
+| [VXLAN](vxlan.md) | RFC 7348 | `octetry-protocols/tests/tunnels.rs` |
+| [GRE](gre.md) | RFC 2784, 2890, 2637 | `octetry-protocols/tests/tunnels.rs` |

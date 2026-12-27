@@ -9,6 +9,7 @@ break the API.
 
 - New protocols, explained like the others: NTP (time), IGMP (multicast groups), LLDP (neighbors of a
   switch) and SSDP (televisions, routers and speakers).
+- Tunnels: WireGuard, VXLAN and GRE. The packets inside the last two are decoded too.
 
 ## 0.1.4 - 2026-12-27
 

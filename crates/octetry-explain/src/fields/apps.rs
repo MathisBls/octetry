@@ -1540,7 +1540,7 @@ pub(super) static ENTRIES: &[Entry] = &[
         "http.cookie",
         [
             "Data the site stored in the browser; it may give access to a session, so do not share it.",
-            "Données que le site a déposées dans le navigateur\u{a0}; elles peuvent donner accès à une session, donc ne les partagez pas.",
+            "Données que le site a déposées dans le navigateur\u{a0}; elles peuvent donner accès à une session, donc ne les partage pas.",
             "Datos que el sitio guardó en el navegador; pueden dar acceso a una sesión, así que no los compartas.",
             "Daten, die die Website im Browser gespeichert hat; sie können Zugang zu einer Sitzung geben, also gib sie nicht weiter.",
             "Данные, которые сайт сохранил в браузере; они могут дать доступ к сеансу, поэтому не передавай их никому.",
@@ -1550,7 +1550,7 @@ pub(super) static ENTRIES: &[Entry] = &[
         "http.set_cookie",
         [
             "Data the site asks the browser to keep; it may give access to a session, so do not share it.",
-            "Données que le site demande au navigateur de conserver\u{a0}; elles peuvent donner accès à une session, donc ne les partagez pas.",
+            "Données que le site demande au navigateur de conserver\u{a0}; elles peuvent donner accès à une session, donc ne les partage pas.",
             "Datos que el sitio pide al navegador que guarde; pueden dar acceso a una sesión, así que no los compartas.",
             "Daten, die der Browser für die Website speichern soll; sie können Zugang zu einer Sitzung geben, also gib sie nicht weiter.",
             "Данные, которые сайт просит браузер сохранить; они могут дать доступ к сеансу, поэтому не передавай их никому.",
@@ -1560,7 +1560,7 @@ pub(super) static ENTRIES: &[Entry] = &[
         "http.authorization",
         [
             "Credentials sent to the site; readable here because HTTP is not encrypted, so do not share them.",
-            "Identifiants envoyés au site\u{a0}; ils sont lisibles ici car HTTP n'est pas chiffré, donc ne les partagez pas.",
+            "Identifiants envoyés au site\u{a0}; ils sont lisibles ici car HTTP n'est pas chiffré, donc ne les partage pas.",
             "Credenciales enviadas al sitio; aquí se pueden leer porque HTTP no está cifrado, así que no las compartas.",
             "An die Website gesendete Zugangsdaten; hier lesbar, weil HTTP nicht verschlüsselt ist, also gib sie nicht weiter.",
             "Учётные данные, отправленные сайту; здесь их можно прочитать, потому что HTTP не шифруется, поэтому не передавай их никому.",

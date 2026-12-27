@@ -26,3 +26,5 @@
 | [WireGuard](wireguard.md) | wireguard.com/protocol | `octetry-protocols/tests/tunnels.rs` |
 | [VXLAN](vxlan.md) | RFC 7348 | `octetry-protocols/tests/tunnels.rs` |
 | [GRE](gre.md) | RFC 2784, 2890, 2637 | `octetry-protocols/tests/tunnels.rs` |
+| [FTP, SMTP, POP3, IMAP](commands.md) | RFC 959, 5321, 1939, 9051 | `octetry-protocols/tests/servers.rs` |
+| [SSH](ssh.md) | RFC 4253 | `octetry-protocols/tests/servers.rs` |

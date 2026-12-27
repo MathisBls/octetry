@@ -10,6 +10,8 @@ break the API.
 - New protocols, explained like the others: NTP (time), IGMP (multicast groups), LLDP (neighbors of a
   switch) and SSDP (televisions, routers and speakers).
 - Tunnels: WireGuard, VXLAN and GRE. The packets inside the last two are decoded too.
+- Servers: FTP, SMTP, POP3, IMAP, and SSH until its encryption starts. octetry says when a password
+  travels in clear text.
 
 ## 0.1.4 - 2026-12-27
 

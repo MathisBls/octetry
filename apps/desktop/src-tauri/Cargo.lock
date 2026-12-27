@@ -2250,7 +2250,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-analysis"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-capfile",
  "octetry-core",
@@ -2260,7 +2260,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-capfile"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-core",
  "thiserror 2.0.24",
@@ -2268,20 +2268,21 @@ dependencies = [
 
 [[package]]
 name = "octetry-capture"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "libloading 0.9.1",
  "octetry-core",
  "thiserror 2.0.24",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "octetry-core"
-version = "0.1.4"
+version = "0.2.0"
 
 [[package]]
 name = "octetry-desktop"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-analysis",
  "octetry-capfile",
@@ -2302,14 +2303,14 @@ dependencies = [
 
 [[package]]
 name = "octetry-explain"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-core",
 ]
 
 [[package]]
 name = "octetry-filter"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-core",
  "thiserror 2.0.24",
@@ -2317,14 +2318,14 @@ dependencies = [
 
 [[package]]
 name = "octetry-protocols"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-core",
 ]
 
 [[package]]
 name = "octetry-reassembly"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "octetry-core",
 ]

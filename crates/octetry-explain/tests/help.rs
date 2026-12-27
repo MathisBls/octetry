@@ -97,7 +97,8 @@ const ANOMALIES: [&str; 16] = [
 ];
 
 /// Texts of `Malformed` in the dissectors.
-const MALFORMED: [&str; 8] = [
+const MALFORMED: [&str; 9] = [
+    "management address without address family",
     "values 1501 to 1535 are neither a length nor an EtherType",
     "neighbor discovery option has a length of zero",
     "prefix length is above 128 bits",

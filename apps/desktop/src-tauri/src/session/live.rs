@@ -2,7 +2,7 @@
 //!
 //! The capture runs in this process or, on Linux without the right to capture, in a `helper`.
 
-use super::{Listener, Session, TICK, helper, lock, spawn, temporary::Temporary};
+use super::{Listener, Session, TICK, helper, lock, programs::Owners, spawn, temporary::Temporary};
 use crate::{dto::AppError, source::Tail};
 use octetry_capfile::{CaptureReader, PcapngWriter};
 use octetry_capture::{Capture, CaptureError, Event, Options, StopHandle};
@@ -73,6 +73,7 @@ pub(super) struct Live {
     /// Addresses of the interface: they tell incoming packets from outgoing ones.
     pub(super) addresses: Vec<IpAddr>,
     pub(super) temporary: Temporary,
+    pub(super) owners: Mutex<Owners>,
 }
 
 impl Session {
@@ -96,6 +97,7 @@ impl Session {
             error: Arc::default(),
             addresses,
             temporary,
+            owners: Mutex::default(),
         };
         let (written, dropped) = (live.written.clone(), live.dropped.clone());
         let failure = live.error.clone();
@@ -124,6 +126,9 @@ impl Session {
             session.close();
             return Err(error);
         }
+        let watcher = session.clone();
+        // The capture is worth having without the names of the programs.
+        let _ = spawn("programs", move || watcher.watch_programs());
         Ok(session)
     }
 }

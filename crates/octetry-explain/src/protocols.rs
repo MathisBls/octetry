@@ -251,6 +251,206 @@ static PROTOCOLS: &[(&[&str], [&str; 5])] = &[
             "AH, часть IPsec, подтверждает, что пакет не изменился в пути. Он его не шифрует.",
         ],
     ),
+    (
+        &["ntp"],
+        [
+            "NTP sets the clock of a machine from a time server. A wrong clock makes secure sites and logins fail.",
+            "NTP met une machine à l'heure à partir d'un serveur de temps. Une horloge fausse fait échouer les sites sécurisés et les connexions aux comptes.",
+            "NTP pone en hora un equipo a partir de un servidor de tiempo. Un reloj equivocado hace fallar los sitios seguros y los inicios de sesión.",
+            "NTP stellt die Uhr eines Geräts nach einem Zeitserver. Mit einer falschen Uhr scheitern sichere Websites und Anmeldungen.",
+            "NTP выставляет часы компьютера по серверу времени. Из-за неверных часов не открываются защищённые сайты и не работает вход в учётные записи.",
+        ],
+    ),
+    (
+        &["igmp"],
+        [
+            "With IGMP, devices tell routers which multicast groups they want to receive, such as television channels.",
+            "Avec IGMP, les machines indiquent aux routeurs les groupes multicast qu'elles veulent recevoir, comme des chaînes de télévision.",
+            "Con IGMP, los dispositivos indican a los routers qué grupos multicast quieren recibir, como canales de televisión.",
+            "Mit IGMP teilen Geräte den Routern mit, welche Multicast-Gruppen sie empfangen möchten, etwa Fernsehsender.",
+            "С помощью IGMP устройства сообщают маршрутизаторам, какие группы multicast им нужны, например телеканалы.",
+        ],
+    ),
+    (
+        &["wg"],
+        [
+            "WireGuard is a VPN: it carries the traffic of a machine in an encrypted tunnel. Only the two ends can read it.",
+            "WireGuard est un VPN\u{a0}: il transporte le trafic d'une machine dans un tunnel chiffré. Seuls les deux bouts peuvent le lire.",
+            "WireGuard es una VPN: lleva el tráfico de un equipo por un túnel cifrado. Solo los dos extremos pueden leerlo.",
+            "WireGuard ist ein VPN: Es überträgt den Datenverkehr eines Geräts in einem verschlüsselten Tunnel. Nur die beiden Enden können ihn lesen.",
+            "WireGuard — это VPN: он передаёт трафик устройства по зашифрованному туннелю. Прочитать его могут только две стороны.",
+        ],
+    ),
+    (
+        &["vxlan"],
+        [
+            "VXLAN makes distant machines appear to be on the same local network. It is common in data centers and does not encrypt anything.",
+            "VXLAN fait comme si des machines éloignées étaient sur le même réseau local. Il est courant dans les centres de données et ne chiffre rien.",
+            "VXLAN hace que equipos lejanos parezcan estar en la misma red local. Es común en los centros de datos y no cifra nada.",
+            "VXLAN lässt entfernte Geräte so wirken, als wären sie im selben lokalen Netz. Es ist in Rechenzentren üblich und verschlüsselt nichts.",
+            "VXLAN объединяет удалённые устройства как бы в одну локальную сеть. Он распространён в центрах обработки данных и ничего не шифрует.",
+        ],
+    ),
+    (
+        &["gre"],
+        [
+            "GRE puts a packet inside another one to carry it between two networks. It does not encrypt anything.",
+            "GRE place un paquet dans un autre pour le transporter entre deux réseaux. Il ne chiffre rien.",
+            "GRE mete un paquete dentro de otro para llevarlo entre dos redes. No cifra nada.",
+            "GRE steckt ein Paket in ein anderes, um es zwischen zwei Netzen zu übertragen. Es verschlüsselt nichts.",
+            "GRE вкладывает один пакет в другой, чтобы передать его между двумя сетями. Он ничего не шифрует.",
+        ],
+    ),
+    (
+        &["ftp"],
+        [
+            "FTP transfers files between a client and a server. Nothing is encrypted, passwords included, unless both switch to TLS.",
+            "FTP transfère des fichiers entre un client et un serveur. Rien n'est chiffré, mots de passe compris, sauf si les deux passent à TLS.",
+            "FTP transfiere archivos entre un cliente y un servidor. Nada va cifrado, ni las contraseñas, salvo que ambos pasen a TLS.",
+            "FTP überträgt Dateien zwischen Client und Server. Nichts ist verschlüsselt, auch Passwörter nicht, außer beide wechseln zu TLS.",
+            "FTP передаёт файлы между клиентом и сервером. Ничего не шифруется, даже пароли, если стороны не перешли на TLS.",
+        ],
+    ),
+    (
+        &["smtp"],
+        [
+            "SMTP sends mail, from a mail program to a server and between servers.",
+            "SMTP envoie les e-mails, d'un logiciel de messagerie à un serveur et entre serveurs.",
+            "SMTP envía el correo, de un programa de correo a un servidor y entre servidores.",
+            "SMTP versendet E-Mails, vom Mailprogramm an einen Server und zwischen Servern.",
+            "SMTP отправляет почту: от почтовой программы серверу и между серверами.",
+        ],
+    ),
+    (
+        &["pop"],
+        [
+            "POP3 downloads mail from a server to one device.",
+            "POP3 télécharge les e-mails d'un serveur vers un appareil.",
+            "POP3 descarga el correo de un servidor a un dispositivo.",
+            "POP3 lädt E-Mails von einem Server auf ein Gerät.",
+            "POP3 загружает почту с сервера на одно устройство.",
+        ],
+    ),
+    (
+        &["imap"],
+        [
+            "IMAP reads mail that stays on the server, so that several devices see the same folders.",
+            "IMAP lit les e-mails en les laissant sur le serveur\u{a0}: plusieurs appareils voient ainsi les mêmes dossiers.",
+            "IMAP lee el correo que permanece en el servidor, así varios dispositivos ven las mismas carpetas.",
+            "IMAP liest E-Mails, die auf dem Server bleiben; so sehen mehrere Geräte dieselben Ordner.",
+            "IMAP читает почту, которая остаётся на сервере, поэтому разные устройства видят одни и те же папки.",
+        ],
+    ),
+    (
+        &["ssh"],
+        [
+            "SSH controls a machine remotely through an encrypted connection. Only the first messages can be read.",
+            "SSH contrôle une machine à distance par une connexion chiffrée. Seuls les premiers messages sont lisibles.",
+            "SSH controla un equipo a distancia mediante una conexión cifrada. Solo se pueden leer los primeros mensajes.",
+            "SSH steuert einen Rechner aus der Ferne über eine verschlüsselte Verbindung. Nur die ersten Nachrichten sind lesbar.",
+            "SSH управляет компьютером удалённо через зашифрованное соединение. Прочитать можно только первые сообщения.",
+        ],
+    ),
+    (
+        &["stun"],
+        [
+            "STUN tells a machine which address it has seen from the Internet. Calls and games use it to connect two players directly.",
+            "STUN indique à une machine l'adresse sous laquelle on la voit depuis Internet. Les appels et les jeux s'en servent pour relier deux personnes directement.",
+            "STUN indica a un equipo con qué dirección se le ve desde Internet. Las llamadas y los juegos lo usan para conectar a dos personas directamente.",
+            "STUN teilt einem Gerät mit, unter welcher Adresse es im Internet sichtbar ist. Anrufe und Spiele verbinden damit zwei Personen direkt.",
+            "STUN сообщает устройству, под каким адресом его видно из интернета. Звонки и игры используют его, чтобы соединить двух людей напрямую.",
+        ],
+    ),
+    (
+        &["rtp"],
+        [
+            "RTP carries sound and video in real time, during a call for example.",
+            "RTP transporte le son et la vidéo en temps réel, par exemple pendant un appel.",
+            "RTP transporta sonido y vídeo en tiempo real, por ejemplo durante una llamada.",
+            "RTP überträgt Ton und Bild in Echtzeit, zum Beispiel bei einem Anruf.",
+            "RTP передаёт звук и видео в реальном времени, например во время звонка.",
+        ],
+    ),
+    (
+        &["sip"],
+        [
+            "SIP sets up phone calls: it rings, answers and hangs up. The sound travels separately.",
+            "SIP gère les appels téléphoniques\u{a0}: il fait sonner, décroche et raccroche. Le son passe à part.",
+            "SIP gestiona las llamadas: hace sonar, descuelga y cuelga. El sonido va aparte.",
+            "SIP steuert Anrufe: klingeln, abheben, auflegen. Der Ton wird getrennt übertragen.",
+            "SIP управляет звонками: вызов, ответ, завершение. Звук передаётся отдельно.",
+        ],
+    ),
+    (
+        &["smb2"],
+        [
+            "SMB shares folders and printers, mostly between Windows machines.",
+            "SMB partage des dossiers et des imprimantes, surtout entre machines Windows.",
+            "SMB comparte carpetas e impresoras, sobre todo entre equipos Windows.",
+            "SMB gibt Ordner und Drucker frei, vor allem zwischen Windows-Rechnern.",
+            "SMB предоставляет общий доступ к папкам и принтерам, в основном между компьютерами с Windows.",
+        ],
+    ),
+    (
+        &["mqtt"],
+        [
+            "MQTT carries small messages between connected objects, such as sensors, and a server that hands them out.",
+            "MQTT transporte de petits messages entre des objets connectés, comme des capteurs, et un serveur qui les distribue.",
+            "MQTT lleva mensajes pequeños entre objetos conectados, como sensores, y un servidor que los reparte.",
+            "MQTT überträgt kleine Nachrichten zwischen vernetzten Geräten, etwa Sensoren, und einem Server, der sie verteilt.",
+            "MQTT передаёт небольшие сообщения между умными устройствами, например датчиками, и сервером, который их раздаёт.",
+        ],
+    ),
+    (
+        &["snmp"],
+        [
+            "SNMP monitors network equipment: traffic, temperature, failures.",
+            "SNMP surveille les équipements du réseau\u{a0}: trafic, température, pannes.",
+            "SNMP supervisa los equipos de red: tráfico, temperatura, averías.",
+            "SNMP überwacht Netzwerkgeräte: Datenverkehr, Temperatur, Ausfälle.",
+            "SNMP следит за сетевым оборудованием: трафик, температура, сбои.",
+        ],
+    ),
+    (
+        &["stp"],
+        [
+            "With STP, switches agree on which links to use, so that no frame turns in circles.",
+            "Avec STP, les switchs se mettent d'accord sur les liaisons à utiliser, pour qu'aucune trame ne tourne en rond.",
+            "Con STP, los switches acuerdan qué enlaces usar, para que ninguna trama dé vueltas sin fin.",
+            "Mit STP einigen sich Switches auf die genutzten Verbindungen, damit kein Frame im Kreis läuft.",
+            "С помощью STP коммутаторы договариваются, какие связи использовать, чтобы кадры не ходили по кругу.",
+        ],
+    ),
+    (
+        &["llc"],
+        [
+            "LLC says which protocol an older kind of Ethernet frame carries.",
+            "LLC indique quel protocole transporte une trame Ethernet d'un ancien type.",
+            "LLC indica qué protocolo lleva una trama Ethernet de un tipo antiguo.",
+            "LLC gibt an, welches Protokoll ein Ethernet-Frame älterer Art enthält.",
+            "LLC указывает, какой протокол несёт кадр Ethernet старого вида.",
+        ],
+    ),
+    (
+        &["lldp"],
+        [
+            "With LLDP, a device tells its name and port to the one at the other end of the cable. It shows where a machine is plugged in.",
+            "Avec LLDP, un appareil donne son nom et son port à celui qui est à l'autre bout du câble. On voit ainsi où une machine est branchée.",
+            "Con LLDP, un dispositivo dice su nombre y su puerto al del otro extremo del cable. Así se ve dónde está conectado un equipo.",
+            "Mit LLDP nennt ein Gerät dem am anderen Kabelende seinen Namen und Port. So sieht man, wo ein Rechner angeschlossen ist.",
+            "С помощью LLDP устройство сообщает соседу на другом конце кабеля своё имя и порт. Так видно, куда подключён компьютер.",
+        ],
+    ),
+    (
+        &["ssdp"],
+        [
+            "SSDP finds devices such as televisions, routers and speakers on the local network. It is part of UPnP.",
+            "SSDP trouve des appareils comme les télévisions, les box et les enceintes sur le réseau local. Il fait partie d'UPnP.",
+            "SSDP encuentra dispositivos como televisores, routers y altavoces en la red local. Forma parte de UPnP.",
+            "SSDP findet Geräte wie Fernseher, Router und Lautsprecher im lokalen Netz. Es gehört zu UPnP.",
+            "SSDP находит в локальной сети телевизоры, маршрутизаторы, колонки и другие устройства. Он входит в UPnP.",
+        ],
+    ),
 ];
 
 #[cfg(test)]

@@ -21,18 +21,18 @@ export function mockApi(): Api {
   let session = 0;
   let generation = 0;
   let step = 1;
-  const open = async () => {
+  const open = async (live = false) => {
     session += 1;
     step = 1;
     status({
       session, name: "demonstration.pcapng", state: "ready", error: null, packets: TOTAL, problems: 86_957, truncated: 3,
-      bytes: 1_520_000_000, readBytes: 1, fileBytes: 1, duration: 2740, dropped: null, unsaved: false, directed: true,
+      bytes: 1_520_000_000, readBytes: 1, fileBytes: 1, duration: 2740, dropped: live ? 0 : null, unsaved: false, directed: true,
       protocols: protocols.map((name, i) => ({ name, count: Math.round(TOTAL / (i + 3)) })),
     });
     return session;
   };
   return {
-    frame: async () => null, open, openSample: open, pickFile: async () => "demonstration.pcapng", save: async () => null, onClose: async () => {},
+    frame: async () => null, open: () => open(), openSample: () => open(), pickFile: async () => "demonstration.pcapng", save: async () => null, onClose: async () => {},
     rows: async (start, count) => {
       const total = Math.ceil(TOTAL / step);
       return Array.from({ length: Math.max(0, Math.min(count, total - start)) }, (_, i) => row((start + i) * step));
@@ -58,6 +58,7 @@ export function mockApi(): Api {
       items: Array.from({ length: 40 }, (_, id) => ({
         id, transport: id % 3 ? "TCP" : "UDP", client: `192.168.1.10:${53000 + id}`, server: `93.184.216.${id + 1}:443`, service: id % 2 ? "HTTPS" : null,
         sentPackets: 12 + id, sentBytes: 4000 * (id + 1), receivedPackets: 90 + id, receivedBytes: 90_000 * ((id * 7) % 13), start: id, duration: id * 1.7, guessed: id % 5 === 0, state: id % 4 ? null : "closed",
+        program: id % 3 ? ["firefox", "Discord", "steam"][id % 4] ?? null : null,
       })),
     }),
     stream: async () => ({
@@ -73,7 +74,7 @@ export function mockApi(): Api {
       { name: "eth0", label: "Wi-Fi", addresses: ["192.168.1.10"], loopback: false, up: true, internet: true },
       { name: "lo", label: "Loopback", addresses: ["127.0.0.1"], loopback: true, up: true, internet: false },
     ],
-    startCapture: open, stopCapture: async () => {},
+    startCapture: async () => open(true), stopCapture: async () => {},
     version: async () => "0.0.0", checkUpdate: async () => (location.hash === "#update" ? "9.9.9" : null),
     downloadUpdate: () => new Promise((resolve) => setTimeout(resolve, 2000)), installUpdate: async () => {}, onUpdate: async (listener) => listener(40),
     onStatus: async (listener) => void (status = listener), onFilter: async (listener) => void (filter = listener), onDrop: async () => {},
@@ -85,7 +86,7 @@ function detail(number: number): Detail {
   const field = (id: number, name: string, label: string, value: string, start: number, end: number) =>
     ({ id, name, label, value, start, end, help: "One sentence saying what this field is for.", children: [] });
   return {
-    number, time: shown.time, epoch: 1_790_000_000, length: 74, captured: 74, protocol: shown.protocol, conversation: 1,
+    number, time: shown.time, epoch: 1_790_000_000, length: 74, captured: 74, protocol: shown.protocol, conversation: 1, program: "firefox",
     summary: "192.168.1.10 asks to open a connection to 93.184.216.34 on port 443 (HTTPS).",
     layers: [
       { name: "Ethernet II", short: "Ethernet", help: "Carries data between two devices on the same local network.", start: 0, end: 14,

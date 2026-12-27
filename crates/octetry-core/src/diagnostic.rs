@@ -152,6 +152,8 @@ impl fmt::Display for DiagnosticKind {
             Self::UnsupportedProtocol(route) => match route {
                 Route::LinkType(v) => write!(f, "unsupported link type {v}"),
                 Route::EtherType(v) => write!(f, "unsupported EtherType 0x{v:04x}"),
+                Route::LengthFrame => write!(f, "unsupported IEEE 802.3 frame"),
+                Route::LlcService(v) => write!(f, "unsupported LLC service 0x{v:02x}"),
                 Route::IpProtocol(v) => write!(f, "unsupported IP protocol {v}"),
                 Route::TcpPort(v) => write!(f, "unsupported TCP port {v}"),
                 Route::UdpPort(v) => write!(f, "unsupported UDP port {v}"),

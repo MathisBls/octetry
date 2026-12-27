@@ -104,7 +104,7 @@ fn network_protocols_are_summarized() {
             "8 0.007000 192.168.1.1 192.168.1.10 ICMP 70 Destination unreachable (fragmentation needed), MTU 1400 for TCP 192.168.1.10:53123 → 93.184.216.34:443",
             "9 0.008000 192.168.1.1 192.168.1.10 ICMP 70 Redirect (for the host) to 192.168.1.254 for TCP 192.168.1.10:53123 → 93.184.216.34:443",
             "10 0.009000 192.168.1.10 93.184.216.34 UDP 59 4000 → 5000",
-            "11 0.010000 192.168.1.10 224.0.0.22 IPv4 46 IGMP (2) [unsupported IP protocol 2]",
+            "11 0.010000 192.168.1.10 224.0.0.22 IGMP 46 Version 2 membership report, group 224.0.0.252",
             "12 0.011000 192.168.1.10 93.184.216.34 TCP 78 53123 → 443 SYN",
             "13 0.012000 192.168.1.10 93.184.216.34 TCP 54 53123 → 443 SYN [TCP: checksum is 0xbeef, expected 0xe83d]",
             "14 0.013000 192.168.1.10 93.184.216.34 TCP 58 1 → 2 SYN [malformed TCP: MSS option length is 3 bytes, expected 4]",

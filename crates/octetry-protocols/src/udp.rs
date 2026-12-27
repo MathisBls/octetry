@@ -1,6 +1,7 @@
 //! UDP (RFC 768), over IPv4 and IPv6 (RFC 8200 section 8.1).
 
 use crate::checksum::{self, ChecksumStatus};
+use crate::stun;
 use octetry_core::{
     Base, ByteRange, DiagnosticKind, DissectionContext, Dissector, FieldKind, FieldSpec,
     FieldValue, Input, LayerView, Next, ProtocolId, ProtocolSpec, PseudoHeader, Route, Stop,
@@ -84,9 +85,15 @@ impl Dissector for Udp {
         if declared > available && !input.is_fragmented() {
             cx.report(invalid, length_range);
         }
-        // The well-known port is usually the lower one.
-        let routes = [Route::UdpPort(src.min(dst)), Route::UdpPort(src.max(dst))];
-        Ok(Next::Guess(routes, input.truncate(payload_len)))
+        let payload = input.truncate(payload_len);
+        // Calls and games use STUN on any port, and its fixed value leaves no doubt.
+        let routes = if stun::is_message(payload) {
+            [Route::UdpPort(stun::PORT_NUMBER); 2]
+        } else {
+            // The well-known port is usually the lower one.
+            [Route::UdpPort(src.min(dst)), Route::UdpPort(src.max(dst))]
+        };
+        Ok(Next::Guess(routes, payload))
     }
 
     fn write_info(&self, layer: LayerView<'_>, out: &mut dyn fmt::Write) -> fmt::Result {

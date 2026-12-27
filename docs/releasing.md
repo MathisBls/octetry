@@ -19,6 +19,15 @@ macOS, then publishes them:
 
 The bump also works locally: `python scripts/bump_version.py minor`.
 
+## Updates of installed applications
+
+Applications read `latest.json` in the latest release, never in a pre-release. The "Release" workflow
+writes it with the signature of each file, made with the secret `TAURI_SIGNING_PRIVATE_KEY`. The
+public half is in `apps/desktop/src-tauri/tauri.conf.json`. **If the private key is lost, installed
+applications refuse every later update**: keep a copy outside GitHub, which never shows it again.
+
+"Try the published application" also builds version 0.0.1 and lets it update itself to the release.
+
 ## Repository settings
 
 Once, by an administrator:

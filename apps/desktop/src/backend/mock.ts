@@ -58,6 +58,7 @@ export function mockApi(): Api {
       items: Array.from({ length: 40 }, (_, id) => ({
         id, transport: id % 3 ? "TCP" : "UDP", client: `192.168.1.10:${53000 + id}`, server: `93.184.216.${id + 1}:443`, service: id % 2 ? "HTTPS" : null,
         sentPackets: 12 + id, sentBytes: 4000 * (id + 1), receivedPackets: 90 + id, receivedBytes: 90_000 * ((id * 7) % 13), start: id, duration: id * 1.7, guessed: id % 5 === 0, state: id % 4 ? null : "closed",
+        program: id % 3 ? ["firefox", "Discord", "steam"][id % 4] ?? null : null,
       })),
     }),
     stream: async () => ({
@@ -85,7 +86,7 @@ function detail(number: number): Detail {
   const field = (id: number, name: string, label: string, value: string, start: number, end: number) =>
     ({ id, name, label, value, start, end, help: "One sentence saying what this field is for.", children: [] });
   return {
-    number, time: shown.time, epoch: 1_790_000_000, length: 74, captured: 74, protocol: shown.protocol, conversation: 1,
+    number, time: shown.time, epoch: 1_790_000_000, length: 74, captured: 74, protocol: shown.protocol, conversation: 1, program: "firefox",
     summary: "192.168.1.10 asks to open a connection to 93.184.216.34 on port 443 (HTTPS).",
     layers: [
       { name: "Ethernet II", short: "Ethernet", help: "Carries data between two devices on the same local network.", start: 0, end: 14,

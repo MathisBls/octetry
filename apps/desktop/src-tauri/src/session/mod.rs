@@ -8,6 +8,7 @@
 //! - `view`: rows, one packet in full, traffic over time
 //! - `filter`: narrows the list in the background
 //! - `conversations`: who talked to whom, and what was said
+//! - `programs`: which program is behind each conversation
 //! - `save`: exports packets
 //! - `temporary`: private folder of a live capture
 
@@ -17,6 +18,7 @@ mod helper;
 mod index;
 mod live;
 mod load;
+mod programs;
 mod save;
 mod temporary;
 #[cfg(test)]

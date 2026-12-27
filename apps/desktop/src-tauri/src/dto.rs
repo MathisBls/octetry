@@ -156,6 +156,8 @@ pub struct PacketDetail {
     pub problems: Vec<Problem>,
     pub hex: String,
     pub conversation: Option<u32>,
+    /// Known only for a live capture, and only for sure.
+    pub program: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -181,6 +183,8 @@ pub struct ConversationRow {
     /// The opening was not captured: which side is the client is a guess.
     pub guessed: bool,
     pub state: Option<&'static str>,
+    /// Known only for a live capture, and only for sure.
+    pub program: Option<String>,
 }
 
 #[derive(Debug, Serialize)]

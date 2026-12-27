@@ -98,6 +98,8 @@ export interface Detail {
   problems: Problem[];
   hex: string;
   conversation: number | null;
+  /** Known only for a live capture, and only for sure. */
+  program: string | null;
 }
 
 export interface Timeline {
@@ -120,6 +122,8 @@ export interface Conversation {
   /** The opening was not captured: which side is the client is a guess. */
   guessed: boolean;
   state: "open" | "closing" | "closed" | "reset" | "partial" | null;
+  /** Known only for a live capture, and only for sure. */
+  program: string | null;
 }
 
 export interface StreamChunk {

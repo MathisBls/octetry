@@ -8,7 +8,7 @@ use crate::lookup::{
     known_address, layers, may_hide_site, name, number, quote, tcp_action, text, udp_size,
     undelivered_reason,
 };
-use crate::{Lang, Transport, port_name, russian, say};
+use crate::{Lang, Transport, local, port_name, russian, say};
 use octetry_core::{Address, DissectionView, FieldRef, FieldValue, LayerView};
 
 /// Addresses of a DNS response listed in a sentence.
@@ -103,7 +103,10 @@ impl<'a> Packet<'a, '_> {
             "http" => self.http(layer),
             "tls" => self.tls(layer),
             "quic" => Some(self.quic(layer)),
-            _ => None,
+            other => {
+                let (src, dst) = self.ends();
+                local::describe(other, layer, (&src, &dst), self.lang).map(|(_, text)| text)
+            }
         }
     }
 

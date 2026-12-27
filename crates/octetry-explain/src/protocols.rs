@@ -251,6 +251,46 @@ static PROTOCOLS: &[(&[&str], [&str; 5])] = &[
             "AH, часть IPsec, подтверждает, что пакет не изменился в пути. Он его не шифрует.",
         ],
     ),
+    (
+        &["ntp"],
+        [
+            "NTP sets the clock of a machine from a time server. A wrong clock makes secure sites and logins fail.",
+            "NTP met une machine à l'heure à partir d'un serveur de temps. Une horloge fausse fait échouer les sites sécurisés et les connexions aux comptes.",
+            "NTP pone en hora un equipo a partir de un servidor de tiempo. Un reloj equivocado hace fallar los sitios seguros y los inicios de sesión.",
+            "NTP stellt die Uhr eines Geräts nach einem Zeitserver. Mit einer falschen Uhr scheitern sichere Websites und Anmeldungen.",
+            "NTP выставляет часы компьютера по серверу времени. Из-за неверных часов не открываются защищённые сайты и не работает вход в учётные записи.",
+        ],
+    ),
+    (
+        &["igmp"],
+        [
+            "With IGMP, devices tell routers which multicast groups they want to receive, such as television channels.",
+            "Avec IGMP, les machines indiquent aux routeurs les groupes multicast qu'elles veulent recevoir, comme des chaînes de télévision.",
+            "Con IGMP, los dispositivos indican a los routers qué grupos multicast quieren recibir, como canales de televisión.",
+            "Mit IGMP teilen Geräte den Routern mit, welche Multicast-Gruppen sie empfangen möchten, etwa Fernsehsender.",
+            "С помощью IGMP устройства сообщают маршрутизаторам, какие группы multicast им нужны, например телеканалы.",
+        ],
+    ),
+    (
+        &["lldp"],
+        [
+            "With LLDP, a device tells its name and port to the one at the other end of the cable. It shows where a machine is plugged in.",
+            "Avec LLDP, un appareil donne son nom et son port à celui qui est à l'autre bout du câble. On voit ainsi où une machine est branchée.",
+            "Con LLDP, un dispositivo dice su nombre y su puerto al del otro extremo del cable. Así se ve dónde está conectado un equipo.",
+            "Mit LLDP nennt ein Gerät dem am anderen Kabelende seinen Namen und Port. So sieht man, wo ein Rechner angeschlossen ist.",
+            "С помощью LLDP устройство сообщает соседу на другом конце кабеля своё имя и порт. Так видно, куда подключён компьютер.",
+        ],
+    ),
+    (
+        &["ssdp"],
+        [
+            "SSDP finds devices such as televisions, routers and speakers on the local network. It is part of UPnP.",
+            "SSDP trouve des appareils comme les télévisions, les box et les enceintes sur le réseau local. Il fait partie d'UPnP.",
+            "SSDP encuentra dispositivos como televisores, routers y altavoces en la red local. Forma parte de UPnP.",
+            "SSDP findet Geräte wie Fernseher, Router und Lautsprecher im lokalen Netz. Es gehört zu UPnP.",
+            "SSDP находит в локальной сети телевизоры, маршрутизаторы, колонки и другие устройства. Он входит в UPnP.",
+        ],
+    ),
 ];
 
 #[cfg(test)]

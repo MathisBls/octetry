@@ -207,3 +207,31 @@ path = "fuzz_targets/fuzz_reassembly.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "fuzz_ntp"
+path = "fuzz_targets/fuzz_ntp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_igmp"
+path = "fuzz_targets/fuzz_igmp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_lldp"
+path = "fuzz_targets/fuzz_lldp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ssdp"
+path = "fuzz_targets/fuzz_ssdp.rs"
+test = false
+doc = false
+bench = false

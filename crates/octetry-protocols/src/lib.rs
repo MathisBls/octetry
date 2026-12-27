@@ -13,15 +13,19 @@ pub mod ethernet;
 pub mod http;
 pub mod icmp;
 pub mod icmpv6;
+pub mod igmp;
 pub mod ipv4;
 pub mod ipv6;
 pub mod ipv6_ext;
+pub mod lldp;
 pub mod loopback;
+pub mod ntp;
 mod options;
 pub mod quic;
 mod quoted;
 pub mod raw_ip;
 pub mod sll;
+pub mod ssdp;
 mod support;
 pub mod tcp;
 pub mod tls;
@@ -41,6 +45,7 @@ pub fn register_all(builder: &mut RegistryBuilder) -> Result<(), RegistryError> 
         .register(&sll::Sll2, &[Route::LinkType(276)])?
         .register(&vlan::Vlan, &[0x8100, 0x88A8, 0x9100].map(Route::EtherType))?
         .register(&arp::Arp, &[Route::EtherType(0x0806)])?
+        .register(&lldp::Lldp, &[Route::EtherType(0x88CC)])?
         .register(
             &ipv4::Ipv4,
             &[Route::EtherType(0x0800), Route::LinkType(228), Route::IpProtocol(4)],
@@ -55,6 +60,7 @@ pub fn register_all(builder: &mut RegistryBuilder) -> Result<(), RegistryError> 
         .register(&ah::Ah, &[Route::IpProtocol(51)])?
         .register(&ipv6_ext::DESTINATION, &[Route::IpProtocol(60)])?
         .register(&icmp::Icmp, &[Route::IpProtocol(1)])?
+        .register(&igmp::Igmp, &[Route::IpProtocol(2)])?
         .register(&icmpv6::Icmpv6, &[Route::IpProtocol(58)])?
         .register(&tcp::Tcp, &[Route::IpProtocol(6)])?
         .register(&udp::Udp, &[Route::IpProtocol(17)])?;
@@ -70,7 +76,9 @@ fn register_applications(builder: &mut RegistryBuilder) -> Result<(), RegistryEr
         .register(&dhcp::Dhcp, &[UdpPort(67), UdpPort(68)])?
         .register(&http::Http, &[TcpPort(80), TcpPort(8000), TcpPort(8080)])?
         .register(&tls::Tls, &[443, 465, 853, 993, 8443].map(TcpPort))?
-        .register(&quic::Quic, &[UdpPort(443)])?;
+        .register(&quic::Quic, &[UdpPort(443)])?
+        .register(&ntp::Ntp, &[UdpPort(123)])?
+        .register(&ssdp::Ssdp, &[UdpPort(1900)])?;
     Ok(())
 }
 

@@ -533,6 +533,13 @@ const TEXTS: &[[&str; 5]] = &[
     ],
     // Specification errors.
     [
+        "management address without address family",
+        "adresse d'administration sans famille d'adresses",
+        "dirección de gestión sin familia de direcciones",
+        "Verwaltungsadresse ohne Adressfamilie",
+        "адрес управления без семейства адресов",
+    ],
+    [
         "values 1501 to 1535 are neither a length nor an EtherType",
         "les valeurs 1501 à 1535 ne sont ni une longueur ni un EtherType",
         "los valores de 1501 a 1535 no son ni una longitud ni un EtherType",

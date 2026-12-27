@@ -9,6 +9,7 @@
 mod diagnostics;
 mod fields;
 mod headline;
+mod local;
 mod lookup;
 mod ports;
 mod protocols;

@@ -44,7 +44,7 @@ impl Dissector for Chaos {
             };
             cx.add(spec, stored, range);
         }
-        let route = Route::LinkType(CHAOS_LINK + u16::try_from(input.offset() % 16).unwrap());
+        let route = Route::LinkType(CHAOS_LINK + u16::try_from(input.offset() % 17).unwrap());
         Ok(Next::Guess([route; 2], input))
     }
     fn write_info(&self, _: LayerView<'_>, _: &mut dyn fmt::Write) -> fmt::Result {
@@ -77,11 +77,15 @@ static FIELDS: &[&FieldSpec] = specs!(
     "tls.record.content_type" "tls.alert_message.desc" "tls.handshake.type" "tls.handshake.extensions_server_name"
     "tls.handshake.extension.type"
     "quic.version" "quic.long.packet_type"
+    "ntp.flags.mode" "ntp.flags.li" "ntp.stratum" "ntp.refid.code"
+    "igmp.type" "igmp.maddr" "igmp.num_grp_recs" "igmp.num_src" "igmp.record_type"
+    "lldp.tlv.system.name" "lldp.time_to_live" "lldp.port.id" "lldp.port.id.mac"
+    "ssdp.response.code" "ssdp.method" "ssdp.st" "ssdp.nt" "ssdp.nts"
 );
 
-const PROTOCOLS: [&str; 13] = [
+const PROTOCOLS: [&str; 17] = [
     "eth", "ip", "ipv6", "arp", "icmp", "icmpv6", "tcp", "udp", "dns", "dhcp", "http", "tls",
-    "quic",
+    "quic", "ntp", "igmp", "lldp", "ssdp",
 ];
 
 fn engine(limits: ResourceLimits) -> Engine {
@@ -120,7 +124,10 @@ fn check(engine: &Engine, data: &[u8], original_len: u32, link: u16) {
 
 /// Plausible frames, which reach deeper than random bytes.
 fn frames() -> impl Strategy<Value = Vec<u8>> {
-    let ports = (any::<u16>(), prop_oneof![Just(53u16), Just(67), Just(80), Just(443)]);
+    let ports = (
+        any::<u16>(),
+        prop_oneof![Just(53u16), Just(67), Just(80), Just(123), Just(443), Just(1900)],
+    );
     (any::<bool>(), any::<u16>(), ports, any::<u16>(), vec(any::<u8>(), 0..80)).prop_map(
         |(is_tcp, fragment, (src, dst), flags, payload)| {
             let (protocol, transport) = if is_tcp {
@@ -140,7 +147,7 @@ proptest! {
 
     #[test]
     fn random_bytes(
-        link in prop_oneof![Just(1u16), CHAOS_LINK..CHAOS_LINK + 13],
+        link in prop_oneof![Just(1u16), CHAOS_LINK..CHAOS_LINK + 17],
         data in vec(any::<u8>(), 0..400),
         original_len in any::<u32>(),
     ) {

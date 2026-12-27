@@ -184,7 +184,7 @@ fn ethernet_type_and_length_boundaries() {
     with(&frame(47, &[9; 46]), 60, |view| {
         assert_eq!(kinds(view), [out_of_range("payload length", 47, 0, 46)]);
     });
-    with(&frame(0x88CC, &[]), 14, |view| assert_eq!(info(view), "LLDP (0x88cc)"));
+    with(&frame(0x888E, &[]), 14, |view| assert_eq!(info(view), "802.1X (0x888e)"));
 }
 
 #[test]

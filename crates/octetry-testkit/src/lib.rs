@@ -14,6 +14,7 @@ mod build;
 mod demo;
 mod fixtures;
 mod invariants;
+mod local;
 mod network;
 
 pub use applications::{
@@ -23,4 +24,5 @@ pub use applications::{
 pub use build::{Ipv4Builder, Pcap, Pcapng, ethernet, tcp, udp};
 pub use fixtures::fixtures;
 pub use invariants::{check, packet};
+pub use local::{igmp, lldp, lldp_element, local_frames, ntp, ssdp};
 pub use network::{arp, icmp, ipv6, ipv6_with_checksum, ndp_prefix, sll, sll2, tcp_options, vlan};

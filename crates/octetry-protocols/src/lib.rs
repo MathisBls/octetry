@@ -7,6 +7,7 @@
 pub mod ah;
 pub mod arp;
 mod checksum;
+pub mod commands;
 pub mod dhcp;
 pub mod dns;
 pub mod ethernet;
@@ -27,6 +28,7 @@ mod quoted;
 pub mod raw_ip;
 pub mod sll;
 pub mod ssdp;
+pub mod ssh;
 mod support;
 pub mod tcp;
 pub mod tls;
@@ -79,7 +81,12 @@ fn register_applications(builder: &mut RegistryBuilder) -> Result<(), RegistryEr
         .register(&dns::Dns(dns::Transport::Tcp), &[TcpPort(53)])?
         .register(&dhcp::Dhcp, &[UdpPort(67), UdpPort(68)])?
         .register(&http::Http, &[TcpPort(80), TcpPort(8000), TcpPort(8080)])?
-        .register(&tls::Tls, &[443, 465, 853, 993, 8443].map(TcpPort))?
+        .register(&ssh::Ssh, &[TcpPort(22)])?
+        .register(&commands::ftp::DISSECTOR, &[TcpPort(21)])?
+        .register(&commands::smtp::DISSECTOR, &[25, 587, 2525].map(TcpPort))?
+        .register(&commands::pop::DISSECTOR, &[TcpPort(110)])?
+        .register(&commands::imap::DISSECTOR, &[TcpPort(143)])?
+        .register(&tls::Tls, &[443, 465, 853, 990, 993, 995, 8443].map(TcpPort))?
         .register(&quic::Quic, &[UdpPort(443)])?
         .register(&ntp::Ntp, &[UdpPort(123)])?
         .register(&ssdp::Ssdp, &[UdpPort(1900)])?

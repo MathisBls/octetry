@@ -13,6 +13,7 @@ mod local;
 mod lookup;
 mod ports;
 mod protocols;
+mod servers;
 mod summary;
 mod tunnels;
 

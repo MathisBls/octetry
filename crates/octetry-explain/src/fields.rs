@@ -6,6 +6,7 @@ use octetry_core::DissectorRegistry;
 mod apps;
 mod local;
 mod network;
+mod servers;
 mod tunnels;
 
 /// Technical name, and its text in the order of [`Lang::ALL`].
@@ -34,7 +35,12 @@ pub fn missing_help(registry: &DissectorRegistry, lang: Lang) -> Vec<&'static st
 }
 
 fn entries() -> impl Iterator<Item = &'static Entry> {
-    network::ENTRIES.iter().chain(local::ENTRIES).chain(tunnels::ENTRIES).chain(apps::ENTRIES)
+    network::ENTRIES
+        .iter()
+        .chain(local::ENTRIES)
+        .chain(tunnels::ENTRIES)
+        .chain(servers::ENTRIES)
+        .chain(apps::ENTRIES)
 }
 
 #[cfg(test)]

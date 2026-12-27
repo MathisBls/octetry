@@ -302,6 +302,56 @@ static PROTOCOLS: &[(&[&str], [&str; 5])] = &[
         ],
     ),
     (
+        &["ftp"],
+        [
+            "FTP transfers files between a client and a server. Nothing is encrypted, passwords included, unless both switch to TLS.",
+            "FTP transfère des fichiers entre un client et un serveur. Rien n'est chiffré, mots de passe compris, sauf si les deux passent à TLS.",
+            "FTP transfiere archivos entre un cliente y un servidor. Nada va cifrado, ni las contraseñas, salvo que ambos pasen a TLS.",
+            "FTP überträgt Dateien zwischen Client und Server. Nichts ist verschlüsselt, auch Passwörter nicht, außer beide wechseln zu TLS.",
+            "FTP передаёт файлы между клиентом и сервером. Ничего не шифруется, даже пароли, если стороны не перешли на TLS.",
+        ],
+    ),
+    (
+        &["smtp"],
+        [
+            "SMTP sends mail, from a mail program to a server and between servers.",
+            "SMTP envoie les e-mails, d'un logiciel de messagerie à un serveur et entre serveurs.",
+            "SMTP envía el correo, de un programa de correo a un servidor y entre servidores.",
+            "SMTP versendet E-Mails, vom Mailprogramm an einen Server und zwischen Servern.",
+            "SMTP отправляет почту: от почтовой программы серверу и между серверами.",
+        ],
+    ),
+    (
+        &["pop"],
+        [
+            "POP3 downloads mail from a server to one device.",
+            "POP3 télécharge les e-mails d'un serveur vers un appareil.",
+            "POP3 descarga el correo de un servidor a un dispositivo.",
+            "POP3 lädt E-Mails von einem Server auf ein Gerät.",
+            "POP3 загружает почту с сервера на одно устройство.",
+        ],
+    ),
+    (
+        &["imap"],
+        [
+            "IMAP reads mail that stays on the server, so that several devices see the same folders.",
+            "IMAP lit les e-mails en les laissant sur le serveur\u{a0}: plusieurs appareils voient ainsi les mêmes dossiers.",
+            "IMAP lee el correo que permanece en el servidor, así varios dispositivos ven las mismas carpetas.",
+            "IMAP liest E-Mails, die auf dem Server bleiben; so sehen mehrere Geräte dieselben Ordner.",
+            "IMAP читает почту, которая остаётся на сервере, поэтому разные устройства видят одни и те же папки.",
+        ],
+    ),
+    (
+        &["ssh"],
+        [
+            "SSH controls a machine remotely through an encrypted connection. Only the first messages can be read.",
+            "SSH contrôle une machine à distance par une connexion chiffrée. Seuls les premiers messages sont lisibles.",
+            "SSH controla un equipo a distancia mediante una conexión cifrada. Solo se pueden leer los primeros mensajes.",
+            "SSH steuert einen Rechner aus der Ferne über eine verschlüsselte Verbindung. Nur die ersten Nachrichten sind lesbar.",
+            "SSH управляет компьютером удалённо через зашифрованное соединение. Прочитать можно только первые сообщения.",
+        ],
+    ),
+    (
         &["lldp"],
         [
             "With LLDP, a device tells its name and port to the one at the other end of the cable. It shows where a machine is plugged in.",

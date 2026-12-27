@@ -256,3 +256,38 @@ path = "fuzz_targets/fuzz_gre.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "fuzz_ftp"
+path = "fuzz_targets/fuzz_ftp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_smtp"
+path = "fuzz_targets/fuzz_smtp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_pop"
+path = "fuzz_targets/fuzz_pop.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_imap"
+path = "fuzz_targets/fuzz_imap.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ssh"
+path = "fuzz_targets/fuzz_ssh.rs"
+test = false
+doc = false
+bench = false

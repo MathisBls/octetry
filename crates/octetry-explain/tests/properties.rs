@@ -44,7 +44,7 @@ impl Dissector for Chaos {
             };
             cx.add(spec, stored, range);
         }
-        let route = Route::LinkType(CHAOS_LINK + u16::try_from(input.offset() % 20).unwrap());
+        let route = Route::LinkType(CHAOS_LINK + u16::try_from(input.offset() % 25).unwrap());
         Ok(Next::Guess([route; 2], input))
     }
     fn write_info(&self, _: LayerView<'_>, _: &mut dyn fmt::Write) -> fmt::Result {
@@ -82,11 +82,14 @@ static FIELDS: &[&FieldSpec] = specs!(
     "lldp.tlv.system.name" "lldp.time_to_live" "lldp.port.id" "lldp.port.id.mac"
     "ssdp.response.code" "ssdp.method" "ssdp.st" "ssdp.nt" "ssdp.nts"
     "wg.type" "wg.keepalive" "vxlan.vni" "gre.proto"
+    "ftp.line" "smtp.line" "pop.line" "imap.line" "ftp.request.command" "ftp.request.arg" "ftp.response.status" "ftp.response.text" "smtp.request.command" "smtp.request.arg" "smtp.response.status" "smtp.response.text" "pop.request.command" "pop.request.arg" "pop.response.status" "pop.response.text" "imap.request.command" "imap.request.arg" "imap.response.status" "imap.response.text"
+    "ssh.message_code" "ssh.protocol"
 );
 
-const PROTOCOLS: [&str; 20] = [
+const PROTOCOLS: [&str; 25] = [
     "eth", "ip", "ipv6", "arp", "icmp", "icmpv6", "tcp", "udp", "dns", "dhcp", "http", "tls",
-    "quic", "ntp", "igmp", "lldp", "ssdp", "wg", "vxlan", "gre",
+    "quic", "ntp", "igmp", "lldp", "ssdp", "wg", "vxlan", "gre", "ftp", "smtp", "pop", "imap",
+    "ssh",
 ];
 
 fn engine(limits: ResourceLimits) -> Engine {
@@ -157,7 +160,7 @@ proptest! {
 
     #[test]
     fn random_bytes(
-        link in prop_oneof![Just(1u16), CHAOS_LINK..CHAOS_LINK + 20],
+        link in prop_oneof![Just(1u16), CHAOS_LINK..CHAOS_LINK + 25],
         data in vec(any::<u8>(), 0..400),
         original_len in any::<u32>(),
     ) {

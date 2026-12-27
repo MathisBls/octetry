@@ -16,6 +16,7 @@ mod fixtures;
 mod invariants;
 mod local;
 mod network;
+mod servers;
 mod tunnels;
 
 pub use applications::{
@@ -27,4 +28,5 @@ pub use fixtures::fixtures;
 pub use invariants::{check, packet};
 pub use local::{igmp, lldp, lldp_element, local_frames, ntp, ssdp};
 pub use network::{arp, icmp, ipv6, ipv6_with_checksum, ndp_prefix, sll, sll2, tcp_options, vlan};
+pub use servers::{server_frames, ssh_negotiation, ssh_packet};
 pub use tunnels::{gre, tunnel_frames, vxlan, wireguard};

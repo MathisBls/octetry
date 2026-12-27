@@ -370,6 +370,7 @@ dependencies = [
  "libloading",
  "octetry-core",
  "thiserror",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

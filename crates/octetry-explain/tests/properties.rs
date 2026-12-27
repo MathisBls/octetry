@@ -44,7 +44,7 @@ impl Dissector for Chaos {
             };
             cx.add(spec, stored, range);
         }
-        let route = Route::LinkType(CHAOS_LINK + u16::try_from(input.offset() % 17).unwrap());
+        let route = Route::LinkType(CHAOS_LINK + u16::try_from(input.offset() % 20).unwrap());
         Ok(Next::Guess([route; 2], input))
     }
     fn write_info(&self, _: LayerView<'_>, _: &mut dyn fmt::Write) -> fmt::Result {
@@ -81,11 +81,12 @@ static FIELDS: &[&FieldSpec] = specs!(
     "igmp.type" "igmp.maddr" "igmp.num_grp_recs" "igmp.num_src" "igmp.record_type"
     "lldp.tlv.system.name" "lldp.time_to_live" "lldp.port.id" "lldp.port.id.mac"
     "ssdp.response.code" "ssdp.method" "ssdp.st" "ssdp.nt" "ssdp.nts"
+    "wg.type" "wg.keepalive" "vxlan.vni" "gre.proto"
 );
 
-const PROTOCOLS: [&str; 17] = [
+const PROTOCOLS: [&str; 20] = [
     "eth", "ip", "ipv6", "arp", "icmp", "icmpv6", "tcp", "udp", "dns", "dhcp", "http", "tls",
-    "quic", "ntp", "igmp", "lldp", "ssdp",
+    "quic", "ntp", "igmp", "lldp", "ssdp", "wg", "vxlan", "gre",
 ];
 
 fn engine(limits: ResourceLimits) -> Engine {
@@ -126,7 +127,16 @@ fn check(engine: &Engine, data: &[u8], original_len: u32, link: u16) {
 fn frames() -> impl Strategy<Value = Vec<u8>> {
     let ports = (
         any::<u16>(),
-        prop_oneof![Just(53u16), Just(67), Just(80), Just(123), Just(443), Just(1900)],
+        prop_oneof![
+            Just(53u16),
+            Just(67),
+            Just(80),
+            Just(123),
+            Just(443),
+            Just(1900),
+            Just(4789),
+            Just(51820)
+        ],
     );
     (any::<bool>(), any::<u16>(), ports, any::<u16>(), vec(any::<u8>(), 0..80)).prop_map(
         |(is_tcp, fragment, (src, dst), flags, payload)| {
@@ -147,7 +157,7 @@ proptest! {
 
     #[test]
     fn random_bytes(
-        link in prop_oneof![Just(1u16), CHAOS_LINK..CHAOS_LINK + 17],
+        link in prop_oneof![Just(1u16), CHAOS_LINK..CHAOS_LINK + 20],
         data in vec(any::<u8>(), 0..400),
         original_len in any::<u32>(),
     ) {

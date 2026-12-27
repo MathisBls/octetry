@@ -235,3 +235,24 @@ path = "fuzz_targets/fuzz_ssdp.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "fuzz_wireguard"
+path = "fuzz_targets/fuzz_wireguard.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_vxlan"
+path = "fuzz_targets/fuzz_vxlan.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_gre"
+path = "fuzz_targets/fuzz_gre.rs"
+test = false
+doc = false
+bench = false

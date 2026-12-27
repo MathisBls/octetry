@@ -14,6 +14,7 @@ mod lookup;
 mod ports;
 mod protocols;
 mod summary;
+mod tunnels;
 
 pub use diagnostics::{diagnostic_help, diagnostic_title};
 pub use fields::{field_help, missing_help};

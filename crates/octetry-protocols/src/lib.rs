@@ -10,6 +10,7 @@ mod checksum;
 pub mod dhcp;
 pub mod dns;
 pub mod ethernet;
+pub mod gre;
 pub mod http;
 pub mod icmp;
 pub mod icmpv6;
@@ -31,13 +32,15 @@ pub mod tcp;
 pub mod tls;
 pub mod udp;
 pub mod vlan;
+pub mod vxlan;
+pub mod wireguard;
 
 use octetry_core::{DissectorRegistry, RegistryBuilder, RegistryError, Route};
 
 /// Registers every dissector of this crate.
 pub fn register_all(builder: &mut RegistryBuilder) -> Result<(), RegistryError> {
     builder
-        .register(&ethernet::Ethernet, &[Route::LinkType(1)])?
+        .register(&ethernet::Ethernet, &[Route::LinkType(1), Route::EtherType(0x6558)])?
         .register(&raw_ip::RawIp, &[Route::LinkType(101)])?
         .register(&loopback::NULL, &[Route::LinkType(0)])?
         .register(&loopback::LOOP, &[Route::LinkType(108)])?
@@ -57,6 +60,7 @@ pub fn register_all(builder: &mut RegistryBuilder) -> Result<(), RegistryError> 
         .register(&ipv6_ext::HOP_BY_HOP, &[Route::IpProtocol(0)])?
         .register(&ipv6_ext::Routing, &[Route::IpProtocol(43)])?
         .register(&ipv6_ext::Fragment, &[Route::IpProtocol(44)])?
+        .register(&gre::Gre, &[Route::IpProtocol(47)])?
         .register(&ah::Ah, &[Route::IpProtocol(51)])?
         .register(&ipv6_ext::DESTINATION, &[Route::IpProtocol(60)])?
         .register(&icmp::Icmp, &[Route::IpProtocol(1)])?
@@ -78,7 +82,9 @@ fn register_applications(builder: &mut RegistryBuilder) -> Result<(), RegistryEr
         .register(&tls::Tls, &[443, 465, 853, 993, 8443].map(TcpPort))?
         .register(&quic::Quic, &[UdpPort(443)])?
         .register(&ntp::Ntp, &[UdpPort(123)])?
-        .register(&ssdp::Ssdp, &[UdpPort(1900)])?;
+        .register(&ssdp::Ssdp, &[UdpPort(1900)])?
+        .register(&vxlan::Vxlan, &[UdpPort(4789)])?
+        .register(&wireguard::WireGuard, &[UdpPort(51820)])?;
     Ok(())
 }
 

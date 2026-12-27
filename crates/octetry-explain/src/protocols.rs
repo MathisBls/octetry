@@ -272,6 +272,36 @@ static PROTOCOLS: &[(&[&str], [&str; 5])] = &[
         ],
     ),
     (
+        &["wg"],
+        [
+            "WireGuard is a VPN: it carries the traffic of a machine in an encrypted tunnel. Only the two ends can read it.",
+            "WireGuard est un VPN\u{a0}: il transporte le trafic d'une machine dans un tunnel chiffré. Seuls les deux bouts peuvent le lire.",
+            "WireGuard es una VPN: lleva el tráfico de un equipo por un túnel cifrado. Solo los dos extremos pueden leerlo.",
+            "WireGuard ist ein VPN: Es überträgt den Datenverkehr eines Geräts in einem verschlüsselten Tunnel. Nur die beiden Enden können ihn lesen.",
+            "WireGuard — это VPN: он передаёт трафик устройства по зашифрованному туннелю. Прочитать его могут только две стороны.",
+        ],
+    ),
+    (
+        &["vxlan"],
+        [
+            "VXLAN makes distant machines appear to be on the same local network. It is common in data centers and does not encrypt anything.",
+            "VXLAN fait comme si des machines éloignées étaient sur le même réseau local. Il est courant dans les centres de données et ne chiffre rien.",
+            "VXLAN hace que equipos lejanos parezcan estar en la misma red local. Es común en los centros de datos y no cifra nada.",
+            "VXLAN lässt entfernte Geräte so wirken, als wären sie im selben lokalen Netz. Es ist in Rechenzentren üblich und verschlüsselt nichts.",
+            "VXLAN объединяет удалённые устройства как бы в одну локальную сеть. Он распространён в центрах обработки данных и ничего не шифрует.",
+        ],
+    ),
+    (
+        &["gre"],
+        [
+            "GRE puts a packet inside another one to carry it between two networks. It does not encrypt anything.",
+            "GRE place un paquet dans un autre pour le transporter entre deux réseaux. Il ne chiffre rien.",
+            "GRE mete un paquete dentro de otro para llevarlo entre dos redes. No cifra nada.",
+            "GRE steckt ein Paket in ein anderes, um es zwischen zwei Netzen zu übertragen. Es verschlüsselt nichts.",
+            "GRE вкладывает один пакет в другой, чтобы передать его между двумя сетями. Он ничего не шифрует.",
+        ],
+    ),
+    (
         &["lldp"],
         [
             "With LLDP, a device tells its name and port to the one at the other end of the cable. It shows where a machine is plugged in.",

@@ -22,7 +22,7 @@ pub(crate) fn describe(
         "igmp" => igmp(layer, ends.0, lang),
         "lldp" => lldp(layer, ends.0, lang),
         "ssdp" => ssdp(layer, ends, lang),
-        _ => None,
+        _ => crate::tunnels::describe(name, layer, ends, lang),
     }
 }
 

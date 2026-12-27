@@ -8,7 +8,7 @@ What has been checked, how, and what has not. Last full run: 2026-12-27, on Wind
 |---|---|
 | Formatting, Clippy with `-D warnings`, rustdoc | Clean, libraries and application |
 | Tests of the libraries and the command line | All pass on Linux, Windows and macOS, in CI |
-| Tests of the application | 15 in Rust, 6 for the interface, type check without warning |
+| Tests of the application | 18 in Rust, 6 for the interface, type check without warning |
 | Comparison with tshark | Same values for 16 fields, Ethernet to TCP and UDP, on four captures |
 | Fuzzing | 30 seconds per target in CI, no crash. This is a smoke test, not a campaign |
 | Minimum Rust version of the libraries, licenses | CI builds with 1.88 and runs `cargo deny` |
@@ -18,6 +18,8 @@ What has been checked, how, and what has not. Last full run: 2026-12-27, on Wind
 | Application driven through its real window | example, tour, filter, conversations, exchange, problem |
 | Title bar on Windows 11 | moved and resized (right and bottom edges) with a mouse; the buttons, a double click and an open dialog, from a script |
 | Live capture, Windows 11 with Npcap | a traceroute over Ethernet, and local test traffic in the application |
+| New protocols of 0.2 on real traffic, Windows 11 | NTP, STUN, SSH, FTP, MQTT, SSDP and SMB: 167 packets, none malformed |
+| Program behind a connection, Windows 11 | real sockets and a real capture on loopback |
 | Application on Ubuntu | installed from the `.deb`: example opened, packet explained, interfaces listed |
 | Application on macOS, Apple silicon | installed from the `.dmg`: the window opens |
 | Live capture from the application on Ubuntu | `.deb` and AppImage, in CI: packets shown, only the recording runs as root, a refusal is explained |
@@ -28,6 +30,8 @@ What has been checked, how, and what has not. Last full run: 2026-12-27, on Wind
 
 - **Translations**: Spanish, German and Russian have not been reviewed by a native speaker.
 - **Live capture** over Wi-Fi, or on Windows and macOS without the right to capture.
+- **Other protocols of 0.2 on real traffic**: IGMP, LLDP, spanning tree, WireGuard, VXLAN, GRE, SMTP, POP3,
+  IMAP, SIP, RTP and SNMP were tested on packets built from their specifications only.
 - **The password dialog of Linux**: CI authorizes the capture with a rule, nobody types a password.
 - **Everyday use on Linux and macOS**, and live capture from the application on macOS.
 - **The Windows installer** is not signed, so Windows will warn about it.

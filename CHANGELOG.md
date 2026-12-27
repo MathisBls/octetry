@@ -12,6 +12,9 @@ break the API.
 - Tunnels: WireGuard, VXLAN and GRE. The packets inside the last two are decoded too.
 - Servers: FTP, SMTP, POP3, IMAP, and SSH until its encryption starts. octetry says when a password
   travels in clear text.
+- Calls and games: STUN, on any port, SIP and RTP.
+- Shared files, connected objects and network equipment: SMB 2 and 3 headers, MQTT, SNMP versions 1
+  and 2c, and spanning tree messages between switches.
 
 ## 0.1.4 - 2026-12-27
 

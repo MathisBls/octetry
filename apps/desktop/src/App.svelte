@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { connect } from "./backend/api";
+  import { connect, type Frame } from "./backend/api";
   import Confirm from "./components/Confirm.svelte";
   import Icon from "./components/Icon.svelte";
   import Toast from "./components/Toast.svelte";
@@ -11,12 +11,14 @@
   import PacketList from "./features/packets/PacketList.svelte";
   import Overview from "./features/shell/Overview.svelte";
   import Tabs from "./features/shell/Tabs.svelte";
+  import TitleBar from "./features/shell/TitleBar.svelte";
   import Toolbar from "./features/shell/Toolbar.svelte";
   import Tour from "./features/tour/Tour.svelte";
   import Welcome from "./features/welcome/Welcome.svelte";
   import { Store } from "./state/store.svelte";
 
   let store = $state<Store>();
+  let frame = $state.raw<Frame | null>(null);
   let broken = $state("");
   let over = $state(false);
   let choosing = $state(false);
@@ -27,6 +29,7 @@
   onMount(async () => {
     try {
       const api = await connect();
+      frame = await api.frame();
       const created = new Store(api);
       await created.start();
       await api.onDrop((event) => {
@@ -74,10 +77,11 @@
 
 <svelte:window {onkeydown} />
 
-{#if broken}
-  <div class="empty">{broken}</div>
-{:else if store}
-  <div class="app">
+<div class="app">
+  {#if frame}<TitleBar {frame} {store} />{/if}
+  {#if broken}
+    <div class="empty">{broken}</div>
+  {:else if store}
     <Toolbar {store} capture={() => (choosing = true)} bind:this={toolbar} />
     {#if status}
       <Overview {store} {status} />
@@ -107,8 +111,8 @@
     <Confirm {store} />
     {#if over}<div class="drop">{store.t("dropHere")}</div>{/if}
     {#if choosing}<CaptureDialog {store} close={() => (choosing = false)} />{/if}
-  </div>
-{/if}
+  {/if}
+</div>
 
 <style>
   .app { height: 100%; display: flex; flex-direction: column; }

@@ -65,6 +65,8 @@ export const en = {
   npcapStep3: "Come back here and press Search again",
   npcapGet: "Get Npcap",
   privacy: "Only capture networks you own or are allowed to observe. Captures may contain private data.",
+  passwordHint: "Linux may ask for your password when the capture starts. octetry never sees it.",
+  passwordWait: "Waiting for your permission…",
   unsavedTitle: "This capture is not saved",
   unsavedAsk: "If you continue, the packets you captured will be lost.",
   discard: "Discard it",

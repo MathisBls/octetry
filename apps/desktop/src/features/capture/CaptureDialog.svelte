@@ -14,6 +14,9 @@
   let busy = $state(false);
   /** Windows needs a driver that octetry may not ship. */
   let missing = $state(false);
+  /** Linux shows its own password dialog when the user may not capture. */
+  const linux = navigator.userAgent.includes("Linux");
+  let starting = $state(false);
 
   async function refresh() {
     busy = true;
@@ -43,15 +46,17 @@
 
   async function start(event: SubmitEvent) {
     event.preventDefault();
-    busy = true;
+    busy = starting = true;
     problem = null;
     try {
       await store.startCapture(chosen, filter);
       dialog?.close();
     } catch (error) {
-      problem = errorOf(error).message;
+      const { code, message } = errorOf(error);
+      // Closing the password dialog is a choice, not a problem.
+      if (code !== "cancelled") problem = message;
     }
-    busy = false;
+    busy = starting = false;
   }
 
   $effect(() => {
@@ -86,6 +91,7 @@
     {#if interfaces.length > 0}
       <input class="filter mono" bind:value={filter} placeholder={store.t("captureFilter")} aria-label={store.t("captureFilter")} spellcheck="false" />
       <p class="privacy">{store.t("privacy")}</p>
+      {#if linux}<p class="privacy" role="status">{store.t(starting ? "passwordWait" : "passwordHint")}</p>{/if}
     {/if}
     <div class="actions">
       <button type="button" class="button quiet" onclick={() => dialog?.close()}>{store.t("close")}</button>

@@ -8,6 +8,7 @@ license.workspace = true
 
 [dependencies]
 octetry-capfile.workspace = true
+octetry-content.workspace = true
 octetry-core.workspace = true
 octetry-protocols.workspace = true
 octetry-reassembly.workspace = true

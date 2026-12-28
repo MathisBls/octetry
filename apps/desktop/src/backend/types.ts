@@ -134,7 +134,12 @@ export interface StreamChunk {
   size: number;
   /** Null when the bytes are not text. */
   text: string | null;
+  /** HTTP/2 request or response, whose content is `text`. */
+  http: { title: string; headers: [string, string][] } | null;
 }
+
+/** What stands between the user and the content of an encrypted exchange. */
+export type Lock = "open" | "noFile" | "noKeys" | "noHandshake" | "unsupported" | "wrongKeys";
 
 export interface Stream {
   client: string;
@@ -143,6 +148,10 @@ export interface Stream {
   serverName: string | null;
   chunks: StreamChunk[];
   truncated: boolean;
+  /** Null when the exchange is not encrypted with TLS. */
+  lock: Lock | null;
+  /** Some data could not be read, besides the holes shown. */
+  incomplete: boolean;
   /** Another connection used the same ports: its data may be missing. */
   mixed: boolean;
 }

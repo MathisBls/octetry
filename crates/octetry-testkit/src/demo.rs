@@ -38,6 +38,14 @@ struct Connection {
 }
 
 impl Session {
+    /// Capture file with every frame.
+    fn finish(&self) -> Vec<u8> {
+        let file = Pcap::new(false, false, 262_144, 1);
+        let write = |file: Pcap, (at, frame): &(u32, Vec<u8>)| {
+            file.packet(START + at / 1_000_000, at % 1_000_000, frame)
+        };
+        self.frames.iter().fold(file, write).finish()
+    }
     fn frame(&mut self, delay: u32, frame: Vec<u8>) {
         self.clock += delay;
         self.frames.push((self.clock, frame));
@@ -242,9 +250,35 @@ pub(crate) fn capture() -> Vec<u8> {
     encrypted(&mut session);
     trouble(&mut session);
     ping(&mut session);
-    let file = Pcap::new(false, false, 262_144, 1);
-    let write = |file: Pcap, (at, frame): &(u32, Vec<u8>)| {
-        file.packet(START + at / 1_000_000, at % 1_000_000, frame)
-    };
-    session.frames.iter().fold(file, write).finish()
+    session.finish()
+}
+
+/// Exchange recorded by `octetry-content/tests/data/make.py`: its keys, then its bytes.
+const HTTPS: &str = include_str!("../../octetry-content/tests/data/tls13-http2.txt");
+
+/// Two web pages over HTTP/2 and TLS 1.3, with the key log that decrypts them.
+pub(crate) fn https() -> (Vec<u8>, Vec<u8>) {
+    let mut session = Session::default();
+    let mut tcp = session.connect([203, 0, 113, 90], [53_300, 443]);
+    let mut keys = String::new();
+    for line in HTTPS.lines() {
+        let (from, hex) = match line.split_at(2) {
+            ("> ", hex) => (0, hex),
+            ("< ", hex) => (1, hex),
+            _ => {
+                keys.extend([line, "\n"]);
+                continue;
+            }
+        };
+        let digits: Vec<u8> = hex
+            .bytes()
+            .map(|b| char::from(b).to_digit(16).and_then(|d| d.try_into().ok()).expect("not hex"))
+            .collect();
+        let bytes: Vec<u8> = digits.chunks(2).map(|pair| pair[0] << 4 | pair[1]).collect();
+        for segment in bytes.chunks(1_460) {
+            session.send(&mut tcp, from, 5_000, ACK, segment);
+        }
+    }
+    session.close(&mut tcp);
+    (session.finish(), keys.into_bytes())
 }

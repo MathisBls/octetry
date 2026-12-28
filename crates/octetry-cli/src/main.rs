@@ -70,6 +70,9 @@ enum Command {
         file: FileArgs,
         /// Number of the conversation, as `conversations` prints it
         id: u32,
+        /// Decrypt TLS with the keys of this file, written by a program run with SSLKEYLOGFILE
+        #[arg(long, value_name = "FILE")]
+        keys: Option<PathBuf>,
     },
     /// List the network interfaces that can be captured
     Interfaces,
@@ -140,7 +143,7 @@ fn run(command: Command) -> Result<(), Error> {
             show::run(&file, number, lang, hex)
         }
         Command::Conversations { file } => flows::conversations(&file),
-        Command::Stream { file, id } => flows::stream(&file, id),
+        Command::Stream { file, id, keys } => flows::stream(&file, id, keys.as_deref()),
         Command::Interfaces => live::interfaces(),
         Command::Capture { interface, capture_filter, count, promiscuous, list } => {
             let options = octetry_capture::Options {

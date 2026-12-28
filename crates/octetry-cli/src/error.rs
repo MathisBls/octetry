@@ -25,6 +25,8 @@ pub(crate) enum Error {
     Field(String),
     #[error("the capture has no {what} {id}")]
     Absent { what: &'static str, id: u64 },
+    #[error("{} has no key: is it the file given in SSLKEYLOGFILE?", .0.display())]
+    NoKeys(PathBuf),
     #[error(transparent)]
     Capture(#[from] CaptureError),
     #[error(transparent)]

@@ -35,6 +35,9 @@ export interface Api {
   packetAt(position: number): Promise<number>;
   conversations(): Promise<{ items: Conversation[]; total: number }>;
   stream(id: number): Promise<Stream>;
+  /** Asks for a key file. Null if the user gave up. */
+  chooseKeys(): Promise<string | null>;
+  forgetKeys(): Promise<void>;
   interfaces(): Promise<NetworkInterface[]>;
   /** Opens the download page of the capture driver, on Windows. */
   npcapPage(): Promise<void>;
@@ -97,6 +100,8 @@ async function tauriApi(): Promise<Api> {
     packetAt: (position) => invoke("packet_at", { position }),
     conversations: () => invoke("conversations"),
     stream: (id) => invoke("stream", { id }),
+    chooseKeys: () => invoke("choose_keys"),
+    forgetKeys: () => invoke("forget_keys"),
     interfaces: () => invoke("interfaces"),
     npcapPage: () => invoke("npcap_page"),
     startCapture: (name, filter) => invoke("start_capture", { name, filter }),

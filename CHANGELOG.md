@@ -5,6 +5,8 @@ break the API.
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-28
+
 ### Added
 
 - Your own HTTPS traffic can be read. Give octetry the key file that your browser writes, in

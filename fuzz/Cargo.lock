@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-capfile"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
  "thiserror",
@@ -320,7 +320,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-content"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aes-gcm",
  "brotli-decompressor",
@@ -333,11 +333,11 @@ dependencies = [
 
 [[package]]
 name = "octetry-core"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "octetry-filter"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
  "thiserror",
@@ -359,21 +359,21 @@ dependencies = [
 
 [[package]]
 name = "octetry-protocols"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
 ]
 
 [[package]]
 name = "octetry-reassembly"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
 ]
 
 [[package]]
 name = "octetry-testkit"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
 ]

@@ -2448,7 +2448,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-analysis"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-capfile",
  "octetry-content",
@@ -2459,7 +2459,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-capfile"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
  "thiserror 2.0.24",
@@ -2467,7 +2467,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-capture"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "libloading 0.9.1",
  "octetry-core",
@@ -2477,7 +2477,7 @@ dependencies = [
 
 [[package]]
 name = "octetry-content"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aes-gcm",
  "brotli-decompressor 6.4.2",
@@ -2490,11 +2490,11 @@ dependencies = [
 
 [[package]]
 name = "octetry-core"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "octetry-desktop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-analysis",
  "octetry-capfile",
@@ -2515,14 +2515,14 @@ dependencies = [
 
 [[package]]
 name = "octetry-explain"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
 ]
 
 [[package]]
 name = "octetry-filter"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
  "thiserror 2.0.24",
@@ -2530,14 +2530,14 @@ dependencies = [
 
 [[package]]
 name = "octetry-protocols"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
 ]
 
 [[package]]
 name = "octetry-reassembly"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "octetry-core",
 ]

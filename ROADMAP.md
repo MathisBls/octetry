@@ -16,6 +16,7 @@ What exists, what is left before a stable version, and what could follow. Eviden
 | 9 | Desktop application | done; little used on Linux and macOS |
 | 10 | Published alpha | done: 0.1.0 |
 | 11 | Local network, servers, calls, tunnels; program behind each connection | done |
+| 12 | Decryption with a key log file, HTTP/2 | done |
 
 ## Next
 
@@ -28,7 +29,8 @@ What exists, what is left before a stable version, and what could follow. Eviden
 - The owner or country of an address.
 - Traceroute from the application.
 - Parallel reading of large files.
-- HTTP/2, QUIC Initial decryption, decryption with a key log file.
+- QUIC decryption and HTTP/3.
+- Decrypted data in the packet list and the filters.
 
 ## Harder than it looks
 

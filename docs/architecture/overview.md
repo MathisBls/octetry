@@ -16,6 +16,7 @@ flowchart TD
     analysis --> reassembly
     analysis --> capfile
     protocols["octetry-protocols: dissectors"] --> core
+    analysis --> content["octetry-content: decryption and HTTP/2"]
     reassembly["octetry-reassembly: conversations and streams"] --> core
     filter["octetry-filter: display filters"] --> core
     capfile["octetry-capfile: pcap and pcapng"] --> core

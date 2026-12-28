@@ -118,7 +118,7 @@ $ octetry read fixtures/demo.pcap --filter dns
 <sub>Real output, shortened.</sub>
 
 `cargo install --path crates/octetry-cli` installs it. `octetry show FILE 8` explains a packet,
-`octetry stream FILE 3` prints an exchange, and `octetry read FILE --json` feeds other tools.
+`octetry stream FILE 3` prints an exchange, decrypted with `--keys KEYS`, and `octetry read FILE --json` feeds other tools.
 
 ## How it works
 
@@ -178,13 +178,14 @@ system already had in its cache. A first read from a slow disk takes longer.
 | Network | Ethernet, VLAN, ARP, IPv4, IPv6, ICMP, ICMPv6, IGMP, LLDP, spanning tree |
 | Transport | TCP, UDP, with reassembly and checksums |
 | Web and names | DNS, DHCP, HTTP/1.x, TLS handshakes, QUIC headers, NTP, SSDP |
+| Your own HTTPS | TLS 1.2 and 1.3 decrypted [with the key file of your browser](docs/decryption.md), HTTP/2 |
 | Servers | SSH, FTP, SMTP, POP3, IMAP, SMB headers, SNMP, MQTT |
 | Calls and games | STUN, SIP, RTP |
 | Tunnels | WireGuard, VXLAN, GRE |
 | Live capture | The program behind each conversation, when the system tells |
 | Languages | English, French, Spanish, German, Russian |
 
-**Not there:** decryption, HTTP/2 and HTTP/3, Wi-Fi frames, name and country of addresses, and the
+**Not there:** QUIC decryption and HTTP/3, Wi-Fi frames, name and country of addresses, and the
 hundreds of other protocols that Wireshark knows. If you need them today, use Wireshark: it is
 excellent at them.
 

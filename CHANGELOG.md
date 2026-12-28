@@ -5,6 +5,15 @@ break the API.
 
 ## Unreleased
 
+### Added
+
+- Your own HTTPS traffic can be read. Give octetry the key file that your browser writes, in
+  "Exchange" or with `octetry stream --keys`: TLS 1.2 and 1.3 are decrypted.
+  [How to do it](docs/decryption.md).
+- HTTP/2: requests and answers are shown one by one, with their headers, and their content is
+  decompressed.
+- An encrypted exchange says why it cannot be read, and what to do.
+
 ## 0.2.0 - 2026-12-27
 
 ### Added

@@ -176,6 +176,11 @@ fn fields(parent: FieldRef<'_>, lang: Lang, depth: u8) -> Vec<Field> {
     parent.children().map(field).collect()
 }
 
+/// Text on one line, whatever it holds.
+pub fn one_line(text: &str) -> String {
+    text.replace(is_unsafe_char, "·")
+}
+
 /// Text to display, or `None` for data which is not text. Control characters are replaced.
 pub fn readable(data: &[u8]) -> Option<String> {
     let text = String::from_utf8_lossy(data).replace("\r\n", "\n");

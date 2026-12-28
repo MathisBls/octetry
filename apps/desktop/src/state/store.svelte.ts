@@ -7,7 +7,7 @@ const MAX_PAGES = 24;
 const BUCKETS = 160;
 /** What to say for each error code of the Rust side. */
 const ERRORS: Record<string, Key> = {
-  open: "errorOpen", format: "errorFormat", save: "errorSave", capture: "errorCapture", temporary: "errorCapture", changed: "errorChanged", update: "errorUpdate",
+  open: "errorOpen", format: "errorFormat", save: "errorSave", keys: "errorKeys", capture: "errorCapture", temporary: "errorCapture", changed: "errorChanged", update: "errorUpdate",
 };
 
 function remembered<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
@@ -308,6 +308,18 @@ export class Store {
       const session = this.#session;
       const data = await this.api.stream(id);
       if (session === this.#session && this.detail?.conversation === id) this.stream = { id, data };
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  /** Asks for a key file, or forgets it, then reads the exchange again. */
+  async setKeys(use: boolean) {
+    try {
+      if (use && (await this.api.chooseKeys()) === null) return;
+      if (!use) await this.api.forgetKeys();
+      const id = this.detail?.conversation;
+      if (id !== undefined && id !== null) await this.openStream(id);
     } catch (error) {
       this.fail(error);
     }

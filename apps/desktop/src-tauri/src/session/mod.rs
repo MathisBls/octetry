@@ -26,6 +26,7 @@ mod tests;
 mod view;
 
 use crate::dto::{AppError, FilterStatus, State, Status};
+pub use conversations::key_log;
 use filter::ActiveFilter;
 pub use helper::run_if_asked;
 use index::Data;

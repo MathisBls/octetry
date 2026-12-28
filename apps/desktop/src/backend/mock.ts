@@ -17,6 +17,7 @@ function row(index: number): Row {
 
 export function mockApi(): Api {
   let status: (status: Status) => void = () => {};
+  let keys = false;
   let filter: (status: FilterStatus) => void = () => {};
   let session = 0;
   let generation = 0;
@@ -61,14 +62,35 @@ export function mockApi(): Api {
         program: id % 3 ? ["firefox", "Discord", "steam"][id % 4] ?? null : null,
       })),
     }),
-    stream: async () => ({
-      client: "192.168.1.10:53122", server: "93.184.216.34:80", truncated: false, mixed: false, serverName: null,
-      chunks: [
-        { fromClient: true, packet: 4, gap: 0, size: 35, text: "GET / HTTP/1.1\r\nHost: example.com\r\n" },
-        { fromClient: false, packet: 6, gap: 120, size: 42, text: "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n" },
-        { fromClient: false, packet: 7, gap: 0, size: 1400, text: null },
-      ],
-    }),
+    stream: async () => {
+      const headers: [string, string][] = [["user-agent", "Mozilla/5.0"], ["accept", "text/html"], ["accept-language", "fr-FR,fr;q=0.9"]];
+      const base = { client: "192.168.1.10:53122", truncated: false, mixed: false, incomplete: false };
+      if (location.hash !== "#https")
+        return {
+          ...base, server: "93.184.216.34:80", serverName: null, lock: null,
+          chunks: [
+            { fromClient: true, packet: 4, gap: 0, size: 35, text: "GET / HTTP/1.1\r\nHost: example.com\r\n", http: null },
+            { fromClient: false, packet: 6, gap: 120, size: 42, text: "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n", http: null },
+            { fromClient: false, packet: 7, gap: 0, size: 1400, text: null, http: null },
+          ],
+        };
+      const secure = { ...base, server: "93.184.216.34:443", serverName: "example.com" };
+      if (!keys) return { ...secure, lock: "noFile", chunks: [{ fromClient: true, packet: 4, gap: 0, size: 517, text: null, http: null }] };
+      return {
+        ...secure, lock: "open",
+        chunks: [
+          { fromClient: true, packet: 9, gap: 0, size: 0, text: "", http: { title: "GET https://example.com/", headers } },
+          { fromClient: false, packet: 12, gap: 0, size: 61, text: '<!doctype html>\n<html lang="en">\n<h1>Example Domain</h1>\n</html>', http: { title: "200 OK", headers: [["content-type", "text/html"]] } },
+          { fromClient: true, packet: 14, gap: 0, size: 0, text: "", http: { title: "GET https://example.com/images/logo.png?version=20261224&size=large", headers } },
+          { fromClient: false, packet: 17, gap: 0, size: 18_422, text: null, http: { title: "200 OK", headers: [["content-type", "image/png"]] } },
+        ],
+      };
+    },
+    chooseKeys: async () => {
+      keys = true;
+      return "keys.txt";
+    },
+    forgetKeys: async () => void (keys = false),
     npcapPage: async () => undefined,
     interfaces: async () => [
       { name: "eth0", label: "Wi-Fi", addresses: ["192.168.1.10"], loopback: false, up: true, internet: true },

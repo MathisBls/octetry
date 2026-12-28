@@ -202,6 +202,31 @@ pub struct StreamChunk {
     pub size: usize,
     /// `None` when the bytes are not text.
     pub text: Option<String>,
+    /// HTTP/2 request or response, whose content is `text`.
+    pub http: Option<HttpHead>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct HttpHead {
+    /// `GET https://host/path`, or `200`.
+    pub title: String,
+    pub headers: Vec<(String, String)>,
+}
+
+/// What stands between the user and the content of an encrypted exchange.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Lock {
+    /// Decrypted.
+    Open,
+    /// No key file was chosen.
+    NoFile,
+    /// The file says nothing about this connection.
+    NoKeys,
+    NoHandshake,
+    /// Version or cipher suite that octetry does not decrypt.
+    Unsupported,
+    WrongKeys,
 }
 
 #[derive(Debug, Serialize)]
@@ -213,6 +238,10 @@ pub struct Stream {
     pub server_name: Option<String>,
     pub chunks: Vec<StreamChunk>,
     pub truncated: bool,
+    /// `None` when the exchange is not encrypted with TLS.
+    pub lock: Option<Lock>,
+    /// Some data could not be read, besides the holes shown.
+    pub incomplete: bool,
     /// Another connection used the same ports: its data may be missing.
     pub mixed: bool,
 }

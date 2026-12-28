@@ -2,20 +2,34 @@
 
 use super::{Session, new_flows, seconds};
 use crate::{
-    dto::{AppError, ConversationRow, Conversations, Stream, StreamChunk},
+    dto::{AppError, ConversationRow, Conversations, HttpHead, Lock, Stream, StreamChunk},
     present,
     source::ReadAhead,
 };
-use octetry_analysis::Input;
+use octetry_analysis::{
+    Content, Exchange, Input, KeyLog, MAX_KEY_LOG, Obstacle, Part, exchange, title,
+};
 use octetry_core::{Detail, Dissection, Timestamp};
 use octetry_reassembly::{
     Conversation, ConversationId, Direction, Endpoint, Recorded, StreamEvent, StreamRecorder,
     TcpClose, TcpReassembler, Transport,
 };
 
+use std::{fs::File, io::Read, path::Path};
+
 /// Data kept to show an exchange.
 const STREAM_LIMIT: usize = 1 << 20;
+/// Longest text shown for one message: a page can weigh megabytes once decompressed.
+const MAX_TEXT: usize = 256 << 10;
 const MAX_STREAM_CHUNKS: usize = 2000;
+
+pub fn key_log(path: &Path) -> Result<KeyLog, AppError> {
+    let mut text = Vec::new();
+    File::open(path)
+        .and_then(|file| file.take(MAX_KEY_LOG).read_to_end(&mut text))
+        .map_err(|e| AppError::new("keys", e))?;
+    Ok(KeyLog::parse(&text))
+}
 
 impl Session {
     pub fn conversations(&self) -> Conversations {
@@ -37,7 +51,7 @@ impl Session {
     }
 
     /// Data exchanged in a conversation, put back in order.
-    pub fn stream(&self, id: u32) -> Result<Stream, AppError> {
+    pub fn stream(&self, id: u32, keys: Option<&KeyLog>) -> Result<Stream, AppError> {
         let id = ConversationId(id);
         let (conversation, positions) = {
             let data = self.data();
@@ -86,34 +100,76 @@ impl Session {
         let sent = recorder.runs(client);
         let start = sent.first().map(Vec::as_slice).unwrap_or_default();
         let server_name = octetry_protocols::tls::client_hello_sni(start).map(str::to_owned);
-        // Some encrypted bytes look like letters: a TLS handshake settles the question.
-        let encrypted = matches!(start, [0x16, 3, 0..=4, ..]);
         let mut chunks = datagrams;
-        let mut gaps = [0, 0];
-        for item in recorder.dialogue() {
-            match item {
-                Recorded::Data { direction, data, packet, .. } => {
-                    let gap = std::mem::take(gap_of(&mut gaps, *direction));
-                    chunks.push(chunk(&conversation, *direction, *packet, gap, data));
-                }
-                Recorded::Gap { direction, len, .. } => *gap_of(&mut gaps, *direction) += len,
+        let (mut lock, mut incomplete) = (None, false);
+        match exchange(&recorder, client, keys) {
+            Exchange::Open { decrypted, parts, incomplete: cut } => {
+                chunks.extend(parts.into_iter().map(opened));
+                lock = decrypted.then_some(Lock::Open);
+                incomplete = cut;
+            }
+            Exchange::Plain => chunks.extend(recorded(&conversation, &recorder)),
+            Exchange::Locked(obstacle) => {
+                lock = Some(match obstacle {
+                    None => Lock::NoFile,
+                    Some(Obstacle::NoKeys) => Lock::NoKeys,
+                    Some(Obstacle::NoHandshake) => Lock::NoHandshake,
+                    Some(Obstacle::WrongKeys) => Lock::WrongKeys,
+                    Some(_) => Lock::Unsupported,
+                });
+                chunks.extend(recorded(&conversation, &recorder));
+                // Some encrypted bytes look like letters.
+                chunks.iter_mut().for_each(|chunk| chunk.text = None);
             }
         }
         let truncated =
             recorder.is_truncated() || size > STREAM_LIMIT || chunks.len() > MAX_STREAM_CHUNKS;
         chunks.truncate(MAX_STREAM_CHUNKS);
-        if encrypted {
-            chunks.iter_mut().for_each(|chunk| chunk.text = None);
-        }
         Ok(Stream {
             client: sender(client),
             server: sender(client.reverse()),
             server_name,
             chunks,
             truncated,
+            lock,
+            incomplete,
             mixed: conversation.tcp.is_some_and(|tcp| tcp.conflicting_syn() > 0),
         })
     }
+}
+
+/// Bytes as they were sent, with the holes before them.
+fn recorded(conversation: &Conversation, recorder: &StreamRecorder) -> Vec<StreamChunk> {
+    let mut chunks = Vec::new();
+    let mut gaps = [0, 0];
+    for item in recorder.dialogue() {
+        match item {
+            Recorded::Data { direction, data, packet, .. } => {
+                let gap = std::mem::take(gap_of(&mut gaps, *direction));
+                chunks.push(chunk(conversation, *direction, *packet, gap, data));
+            }
+            Recorded::Gap { direction, len, .. } => *gap_of(&mut gaps, *direction) += len,
+        }
+    }
+    chunks
+}
+
+fn opened(part: Part) -> StreamChunk {
+    let Part { from_client, packet, content } = part;
+    let (http, data) = match content {
+        Content::Bytes(data) => (None, data),
+        Content::Http2 { message, .. } => {
+            let text = |bytes: &[u8]| present::one_line(&String::from_utf8_lossy(bytes));
+            let headers = message.headers.iter().filter(|h| !h.name.starts_with(b":"));
+            let headers = headers.map(|h| (text(&h.name), text(&h.value))).collect();
+            let title = present::one_line(&title(&message));
+            (Some(HttpHead { title, headers }), message.body)
+        }
+    };
+    let shown = data.get(..MAX_TEXT).unwrap_or(&data);
+    let text = present::readable(shown)
+        .map(|text| if shown.len() < data.len() { format!("{text}…") } else { text });
+    StreamChunk { from_client, packet, gap: 0, size: data.len(), text, http }
 }
 
 fn direction_of(conversation: &Conversation, source: Endpoint) -> Direction {
@@ -138,6 +194,7 @@ fn chunk(
         gap,
         size: data.len(),
         text: present::readable(data),
+        http: None,
     }
 }
 

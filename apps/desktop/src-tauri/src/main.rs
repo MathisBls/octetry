@@ -19,7 +19,7 @@ use std::{
     net::{IpAddr, Ipv4Addr, UdpSocket},
     path::{Path, PathBuf},
     process::ExitCode,
-    sync::{Arc, Mutex, PoisonError},
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
 };
 use tauri::{AppHandle, Emitter, Manager, RunEvent, State, path::BaseDirectory};
 use tauri_plugin_dialog::DialogExt;
@@ -42,6 +42,8 @@ impl Listener for Window {
 #[derive(Default)]
 struct App {
     current: Mutex<Current>,
+    /// Key file chosen by the user. Only its path is kept, and only until the application exits.
+    keys: Mutex<Option<PathBuf>>,
 }
 
 #[derive(Default)]
@@ -76,6 +78,10 @@ impl App {
             old.discard();
         }
         Ok(id)
+    }
+
+    fn keys(&self) -> MutexGuard<'_, Option<PathBuf>> {
+        self.keys.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn close(&self) {
@@ -150,7 +156,28 @@ fn conversations(state: State<'_, App>) -> Reply<Conversations> {
 
 #[tauri::command(async)]
 fn stream(state: State<'_, App>, id: u32) -> Reply<Stream> {
-    state.session()?.stream(id)
+    let path = state.keys().clone();
+    // Read each time: the browser adds keys while it runs.
+    let keys = path.as_deref().map(session::key_log).transpose()?;
+    state.session()?.stream(id, keys.as_ref())
+}
+
+/// Asks for a key file. Returns its name, or nothing if the user gave up.
+#[tauri::command(async)]
+fn choose_keys(app: AppHandle, state: State<'_, App>) -> Reply<Option<String>> {
+    let Some(path) = app.dialog().file().blocking_pick_file() else { return Ok(None) };
+    let path = path.into_path().map_err(|e| AppError::new("keys", e))?;
+    if session::key_log(&path)?.is_empty() {
+        return Err(AppError::new("keys", "no key in this file"));
+    }
+    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    *state.keys() = Some(path);
+    Ok(Some(name))
+}
+
+#[tauri::command(async)]
+fn forget_keys(state: State<'_, App>) {
+    *state.keys() = None;
 }
 
 #[tauri::command(async)]
@@ -244,6 +271,8 @@ fn main() -> ExitCode {
             packet_at,
             conversations,
             stream,
+            choose_keys,
+            forget_keys,
             save_capture,
             interfaces,
             npcap_page,

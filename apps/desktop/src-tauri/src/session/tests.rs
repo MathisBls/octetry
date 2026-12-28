@@ -2,9 +2,10 @@
 
 use super::*;
 use crate::{
-    dto::{Query, Saved},
+    dto::{Lock, Query, Saved},
     source::Tail,
 };
+use octetry_analysis::KeyLog;
 use octetry_capfile::{CaptureReader, PcapngWriter};
 use octetry_explain::Lang;
 use std::{fs::File, io::BufWriter, time::Instant};
@@ -119,7 +120,7 @@ fn conversations_and_their_content() {
     let refused = all.items.iter().find(|c| c.server.ends_with(":9100")).unwrap();
     assert_eq!(refused.state, Some("reset"));
 
-    let stream = session.stream(web.id).unwrap();
+    let stream = session.stream(web.id, None).unwrap();
     assert!(stream.chunks[0].from_client);
     assert!(stream.chunks[0].text.as_ref().unwrap().starts_with("GET / HTTP/1.1\n"));
     let received: usize = stream.chunks.iter().filter(|c| !c.from_client).map(|c| c.size).sum();
@@ -128,13 +129,35 @@ fn conversations_and_their_content() {
     assert!(stream.chunks.iter().all(|c| c.gap == 0));
 
     let tls = all.items.iter().find(|c| c.server == "198.51.100.43:443").unwrap();
-    let stream = session.stream(tls.id).unwrap();
+    let stream = session.stream(tls.id, None).unwrap();
     assert_eq!(stream.server_name.as_deref(), Some("docs.example.org"));
     assert!(stream.chunks[0].text.is_none());
-    assert!(session.stream(9999).is_err());
+    assert!(session.stream(9999, None).is_err());
 
     let only = Query { conversation: Some(web.id), ..text("") };
     assert_eq!(matches(&session, only), Ok(17));
+}
+
+#[test]
+fn an_encrypted_exchange_is_read_with_its_keys() {
+    let session = open("https.pcap");
+    let locked = session.stream(0, None).unwrap();
+    assert_eq!(locked.lock, Some(Lock::NoFile));
+    assert!(!locked.chunks.is_empty() && locked.chunks.iter().all(|c| c.text.is_none()));
+    let none = KeyLog::parse(b"");
+    assert_eq!(session.stream(0, Some(&none)).unwrap().lock, Some(Lock::NoKeys));
+
+    let keys = key_log(&fixture("https-keys.txt")).unwrap();
+    let open = session.stream(0, Some(&keys)).unwrap();
+    assert_eq!((open.lock, open.incomplete), (Some(Lock::Open), false));
+    assert_eq!(open.server_name.as_deref(), Some("example.test"));
+    let titles: Vec<_> = open.chunks.iter().map(|c| &c.http.as_ref().unwrap().title[..]).collect();
+    assert_eq!(
+        titles,
+        ["GET https://example.test/first", "GET https://example.test/second", "200 OK", "200 OK"]
+    );
+    assert_eq!(open.chunks[2].text.as_deref(), Some("part 0 of 1\npart 1 of 1\n"));
+    assert!(key_log(&fixture("absent")).is_err());
 }
 
 #[test]
@@ -145,7 +168,7 @@ fn fragments_belong_to_their_conversation() {
     let id = conversations.items[0].id;
     let total = session.data().index.len();
     assert_eq!(matches(&session, Query { conversation: Some(id), ..text("") }), Ok(total));
-    let size: usize = session.stream(id).unwrap().chunks.iter().map(|c| c.size).sum();
+    let size: usize = session.stream(id, None).unwrap().chunks.iter().map(|c| c.size).sum();
     assert_eq!(size, 1000);
     // Every fragment counts, with its own headers.
     let (counted, sizes) = (&conversations.items[0], session.status().bytes);

@@ -13,6 +13,7 @@
     check: "M5 12.5l4.5 4.5L19 7.5",
     chevron: "M9 6l6 6-6 6",
     copy: "M9 9h10v10H9zM5 15V5h10",
+    lock: "M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11",
     filter: "M4 6h16M7 12h10M10 18h4",
   };
   export type IconName = keyof typeof paths;

@@ -5,13 +5,21 @@ use crate::{
     render::{MUTED, Output, TITLE, WARNING, escaped},
     show::hexadecimal,
 };
-use octetry_analysis::{Flows, Input};
+use octetry_analysis::{
+    Content, Exchange, Flows, Input, KeyLog, MAX_KEY_LOG, Obstacle, Part, exchange, title,
+};
 use octetry_core::Address;
 use octetry_reassembly::{
-    Conversation, ConversationId, ConversationTable, Endpoint, Observation, Recorded,
+    Conversation, ConversationId, ConversationTable, Direction, Endpoint, Observation, Recorded,
     StreamRecorder, TcpClose, TcpReassembler, Transport,
 };
-use std::{io, io::Write, ops::ControlFlow};
+use std::{
+    fs::File,
+    io,
+    io::{Read, Write},
+    ops::ControlFlow,
+    path::Path,
+};
 
 /// Data kept to print a conversation.
 const STREAM_LIMIT: usize = 16 << 20;
@@ -109,10 +117,56 @@ struct Message {
     packet: u64,
     /// Bytes missing before this message.
     gap: u64,
+    /// First line and headers of an HTTP/2 message.
+    head: Vec<String>,
     data: Vec<u8>,
 }
 
-pub(crate) fn stream(file: &FileArgs, id: u32) -> Result<(), Error> {
+/// Reads the keys at the start, so that a wrong path is reported at once.
+fn key_log(path: &Path) -> Result<KeyLog, Error> {
+    let open = |source| Error::Open { path: path.to_owned(), source };
+    let mut text = Vec::new();
+    File::open(path).map_err(open)?.take(MAX_KEY_LOG).read_to_end(&mut text).map_err(open)?;
+    let keys = KeyLog::parse(&text);
+    if keys.is_empty() { Err(Error::NoKeys(path.to_owned())) } else { Ok(keys) }
+}
+
+/// What to tell when the data stays encrypted.
+fn locked(obstacle: Option<Obstacle>) -> String {
+    match obstacle {
+        None => "encrypted with TLS: `--keys` can decrypt it, see docs/decryption.md".into(),
+        Some(Obstacle::NoHandshake) => {
+            "not decrypted: the beginning of the connection was not captured".into()
+        }
+        Some(Obstacle::NoKeys) => "not decrypted: the file has no key for this connection".into(),
+        Some(Obstacle::WrongKeys) => "not decrypted: the keys do not fit this connection".into(),
+        Some(Obstacle::Version(version)) => {
+            format!("not decrypted: TLS version 0x{version:04x} is not supported")
+        }
+        Some(Obstacle::Cipher(cipher)) => {
+            format!("not decrypted: cipher suite 0x{cipher:04x} is not supported")
+        }
+        Some(_) => "not decrypted".into(),
+    }
+}
+
+fn message(part: Part) -> Message {
+    let Part { from_client, packet, content } = part;
+    let (head, data) = match content {
+        Content::Bytes(data) => (Vec::new(), data),
+        Content::Http2 { message, .. } => {
+            let text = |bytes: &[u8]| escaped(&String::from_utf8_lossy(bytes));
+            let mut head = vec![escaped(&title(&message))];
+            let headers = message.headers.iter().filter(|h| !h.name.starts_with(b":"));
+            head.extend(headers.map(|h| format!("{}: {}", text(&h.name), text(&h.value))));
+            (head, message.body)
+        }
+    };
+    Message { from_client, packet, gap: 0, head, data }
+}
+
+pub(crate) fn stream(file: &FileArgs, id: u32, keys: Option<&Path>) -> Result<(), Error> {
+    let keys = keys.map(key_log).transpose()?;
     let id = ConversationId(id);
     let engine = input::engine()?;
     let mut source = Source::open(file)?;
@@ -157,9 +211,53 @@ pub(crate) fn stream(file: &FileArgs, id: u32) -> Result<(), Error> {
             from_client: direction == client,
             packet,
             gap: 0,
+            head: Vec::new(),
             data,
         })
         .collect();
+    let mut notes = Vec::new();
+    match exchange(&recorder, client, keys.as_ref()) {
+        Exchange::Open { decrypted, parts, incomplete } => {
+            messages.extend(parts.into_iter().map(message));
+            if decrypted {
+                notes.push("decrypted with the keys you gave".to_owned());
+            }
+            if incomplete {
+                notes.push("some data could not be read".to_owned());
+            }
+        }
+        other => {
+            if let Exchange::Locked(obstacle) = other {
+                notes.push(locked(obstacle));
+            }
+            messages.extend(recorded(&recorder, client));
+        }
+    }
+    let mut out = Output::stdout();
+    let server = conversation.sender(client.reverse());
+    print(&mut out, &messages, &endpoint(conversation.sender(client)), &endpoint(server))?;
+    if conversation.tcp.is_some_and(|tcp| tcp.conflicting_syn() > 0) {
+        let warning = out.style(WARNING);
+        writeln!(
+            out.writer,
+            "{warning}another connection used the same ports: its data may be missing here{warning:#}"
+        )?;
+    }
+    for note in notes {
+        let warning = out.style(WARNING);
+        writeln!(out.writer, "{warning}{note}{warning:#}")?;
+    }
+    if recorder.is_truncated() || size >= STREAM_LIMIT {
+        let warning = out.style(WARNING);
+        writeln!(out.writer, "{warning}only the first {STREAM_LIMIT} bytes are shown{warning:#}")?;
+    }
+    out.flush()?;
+    end
+}
+
+/// Bytes as they were sent, one message per change of speaker.
+fn recorded(recorder: &StreamRecorder, client: Direction) -> Vec<Message> {
+    let mut messages: Vec<Message> = Vec::new();
     // Bytes missing from the client, then from the server, not reported yet.
     let mut gaps = (0, 0);
     for item in recorder.dialogue() {
@@ -179,28 +277,14 @@ pub(crate) fn stream(file: &FileArgs, id: u32) -> Result<(), Error> {
                         from_client,
                         packet: *packet,
                         gap,
+                        head: Vec::new(),
                         data: data.clone(),
                     }),
                 }
             }
         }
     }
-    let mut out = Output::stdout();
-    let server = conversation.sender(client.reverse());
-    print(&mut out, &messages, &endpoint(conversation.sender(client)), &endpoint(server))?;
-    if conversation.tcp.is_some_and(|tcp| tcp.conflicting_syn() > 0) {
-        let warning = out.style(WARNING);
-        writeln!(
-            out.writer,
-            "{warning}another connection used the same ports: its data may be missing here{warning:#}"
-        )?;
-    }
-    if recorder.is_truncated() || size >= STREAM_LIMIT {
-        let warning = out.style(WARNING);
-        writeln!(out.writer, "{warning}only the first {STREAM_LIMIT} bytes are shown{warning:#}")?;
-    }
-    out.flush()?;
-    end
+    messages
 }
 
 fn print(out: &mut Output, messages: &[Message], client: &str, server: &str) -> io::Result<()> {
@@ -219,7 +303,14 @@ fn print(out: &mut Output, messages: &[Message], client: &str, server: &str) -> 
         if message.gap > 0 {
             writeln!(out.writer, "{warning}{} bytes were not captured{warning:#}", message.gap)?;
         }
+        for line in &message.head {
+            writeln!(out.writer, "{muted}│{muted:#} {line}")?;
+        }
+        if !message.head.is_empty() && !message.data.is_empty() {
+            writeln!(out.writer, "{muted}│{muted:#}")?;
+        }
         match std::str::from_utf8(&message.data) {
+            Ok("") => {}
             Ok(text) if is_readable(text) => {
                 // The mark tells what was said from our own lines, which it could imitate.
                 for line in text.trim_end().split('\n') {

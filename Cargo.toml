@@ -11,6 +11,7 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 octetry-core = { path = "crates/octetry-core", version = "0.2.0" }
+octetry-content = { path = "crates/octetry-content", version = "0.2.0" }
 octetry-capfile = { path = "crates/octetry-capfile", version = "0.2.0" }
 octetry-protocols = { path = "crates/octetry-protocols", version = "0.2.0" }
 octetry-analysis = { path = "crates/octetry-analysis", version = "0.2.0" }
@@ -19,12 +20,19 @@ octetry-explain = { path = "crates/octetry-explain", version = "0.2.0" }
 octetry-filter = { path = "crates/octetry-filter", version = "0.2.0" }
 octetry-reassembly = { path = "crates/octetry-reassembly", version = "0.2.0" }
 octetry-testkit = { path = "crates/octetry-testkit" }
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "alloc"] }
 anstream = "1"
 anstyle = "1"
+brotli-decompressor = "6"
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc"] }
 clap = { version = "4.6", features = ["derive"] }
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+flate2 = "1"
+hmac = { version = "0.13", default-features = false }
 proptest = { version = "1.12", default-features = false, features = ["std"] }
+ruzstd = "0.9"
 serde_json = "1"
+sha2 = { version = "0.11", default-features = false }
 thiserror = "2"
 
 [workspace.lints.rust]

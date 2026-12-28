@@ -131,11 +131,11 @@ fn http2(client: &Side, server: &Side) -> (Vec<Part>, bool) {
 }
 
 /// First line of an HTTP/2 message, as a person would say it: `GET https://host/path` or
-/// `200`. The result comes from the network: control characters are not removed.
+/// `404 Not Found`. HTTP/2 only sends the number. The result comes from the network: control characters are not removed.
 pub fn title(message: &Message) -> String {
     let text = |name| message.header(name).map(String::from_utf8_lossy).unwrap_or_default();
     match message.header(":status") {
-        Some(_) => text(":status").into_owned(),
+        Some(status) => format!("{} {}", text(":status"), reason(status)).trim_end().to_owned(),
         None if message.header(":path").is_none() => {
             format!("{} {}", text(":method"), text(":authority"))
         }
@@ -143,5 +143,37 @@ pub fn title(message: &Message) -> String {
             let scheme = text(":scheme");
             format!("{} {scheme}://{}{}", text(":method"), text(":authority"), text(":path"))
         }
+    }
+}
+
+/// Name of a status (RFC 9110, section 15, and RFC 6585, 8297), or nothing if it is rare.
+fn reason(status: &[u8]) -> &'static str {
+    match status {
+        b"101" => "Switching Protocols",
+        b"103" => "Early Hints",
+        b"200" => "OK",
+        b"201" => "Created",
+        b"202" => "Accepted",
+        b"204" => "No Content",
+        b"206" => "Partial Content",
+        b"301" => "Moved Permanently",
+        b"302" => "Found",
+        b"303" => "See Other",
+        b"304" => "Not Modified",
+        b"307" => "Temporary Redirect",
+        b"308" => "Permanent Redirect",
+        b"400" => "Bad Request",
+        b"401" => "Unauthorized",
+        b"403" => "Forbidden",
+        b"404" => "Not Found",
+        b"405" => "Method Not Allowed",
+        b"409" => "Conflict",
+        b"410" => "Gone",
+        b"429" => "Too Many Requests",
+        b"500" => "Internal Server Error",
+        b"502" => "Bad Gateway",
+        b"503" => "Service Unavailable",
+        b"504" => "Gateway Timeout",
+        _ => "",
     }
 }

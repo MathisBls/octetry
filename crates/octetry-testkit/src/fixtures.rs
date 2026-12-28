@@ -156,8 +156,14 @@ pub fn fixtures() -> Vec<(&'static str, Vec<u8>)> {
         ("big_endian.pcapng", big_endian_pcapng()),
         ("interfaces.pcapng", interfaces()),
         ("demo.pcap", crate::demo::capture()),
+        ("https.pcap", crate::demo::https().0),
         ("applications.pcap", crate::applications::capture()),
     ];
     files.extend(crate::network::fixtures());
     files
+}
+
+/// Key log that decrypts `https.pcap`, as (file name, contents).
+pub fn https_keys() -> (&'static str, Vec<u8>) {
+    ("https-keys.txt", crate::demo::https().1)
 }

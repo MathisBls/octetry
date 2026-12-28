@@ -291,6 +291,24 @@ fn conversations_can_be_followed() {
 }
 
 #[test]
+fn encrypted_conversations_are_read_with_their_keys() {
+    let (code, out, _) = run(&["stream", "https.pcap", "0"]);
+    assert_eq!(code, 0);
+    assert!(out.contains("encrypted with TLS") && !out.contains("example.test/first"), "{out}");
+    let (code, out, _) = run(&["stream", "https.pcap", "0", "--keys", "https-keys.txt"]);
+    assert_eq!(code, 0);
+    let position = |text: &str| out.find(text).unwrap_or_else(|| panic!("{text}: {out}"));
+    assert!(position("GET https://example.test/first") < position("user-agent: octetry-test"));
+    assert!(position("GET https://example.test/second") < position("part 0 of 1"));
+    assert!(position("part 1 of 3") < position("decrypted with the keys"));
+    assert!(!out.contains("could not be read"));
+    // A file without keys is a mistake to report.
+    let (code, _, error) = run(&["stream", "https.pcap", "0", "--keys", "README.md"]);
+    assert_eq!(code, 1);
+    assert!(error.contains("has no key"), "{error}");
+}
+
+#[test]
 fn packets_can_be_saved_but_never_over_a_file() {
     for extension in ["pcap", "pcapng"] {
         let name = format!("octetry-cli-{}.{extension}", std::process::id());

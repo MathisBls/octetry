@@ -13,6 +13,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 octetry-capfile = { path = "../crates/octetry-capfile" }
+octetry-content = { path = "../crates/octetry-content" }
 octetry-core = { path = "../crates/octetry-core" }
 octetry-filter = { path = "../crates/octetry-filter" }
 octetry-protocols = { path = "../crates/octetry-protocols" }
@@ -344,6 +345,20 @@ bench = false
 [[bin]]
 name = "fuzz_stp"
 path = "fuzz_targets/fuzz_stp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_tls_keys"
+path = "fuzz_targets/fuzz_tls_keys.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_http2"
+path = "fuzz_targets/fuzz_http2.rs"
 test = false
 doc = false
 bench = false

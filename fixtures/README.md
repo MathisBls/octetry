@@ -15,6 +15,7 @@ project. No third-party capture is included. A test fails if a file and its gene
 | `raw_ip.pcap`, `loopback.pcap`, `linux_cooked.pcap`, `linux_cooked_v2.pcap` | An IPv4 and an IPv6 ping over link types 101, 0, 113 and 276 |
 | `demo.pcap` | A made-up session: joining a network, a web page, an encrypted connection, a few problems, a ping. The sample of the desktop application |
 | `applications.pcap` | DNS over UDP, TCP and multicast; DHCP; HTTP/1.1; TLS hellos; QUIC headers |
+| `https.pcap`, `https-keys.txt` | Two pages over HTTP/2 and TLS 1.3, recorded between two local programs, and the keys to decrypt them |
 | `cut_file.pcap` | `sample.pcap` without its last 20 bytes |
 | `big_endian.pcapng` | Same packets as `sample.pcap` |
 | `interfaces.pcapng` | Two interfaces: Ethernet in nanoseconds, raw IP in 2^-20 s with a time offset |
